@@ -1,0 +1,1877 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#122a38">
+<title>QUESTEP — 毎日の一歩が、冒険になる。</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#294337;font-family:Meiryo,sans-serif;background:#122a38;background-image:radial-gradient(circle at 12% 9%,#f6df9d 0 1px,transparent 2px),radial-gradient(circle at 85% 16%,#dce9e6 0 1px,transparent 2px),radial-gradient(circle at 60% 5%,#f6df9d 0 1px,transparent 2px),radial-gradient(ellipse at 90% 0%,#365566,transparent 55%),linear-gradient(160deg,#122a38,#21423f);background-attachment:fixed;position:relative;isolation:isolate}
+body:before,body:after{content:"";position:fixed;inset:auto 0 0;pointer-events:none;z-index:-1}
+body:before{height:44vh;background:#274d4d;opacity:.6;clip-path:polygon(0 100%,0 55%,15% 12%,30% 62%,49% 5%,71% 63%,86% 19%,100% 55%,100% 100%)}
+body:after{height:29vh;background:#163a39;opacity:.8;clip-path:polygon(0 100%,0 55%,20% 10%,40% 76%,64% 15%,82% 68%,100% 30%,100% 100%)}
+main{max-width:820px;margin:12px auto;padding:24px;padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+header,.heading,.actions,.date{display:flex;align-items:center;gap:12px}
+header,.heading{justify-content:space-between}
+header{padding:16px 0 12px}
+h1{color:#f4dea5;letter-spacing:.07em;font-size:28px;margin:0}
+h2{font-size:17px;margin:0 0 16px}
+.note{font-size:12px;color:#6c7963;line-height:1.9}
+header .note{color:#d1dfdb}
+section,.stat{background:#fffdf7;border:1px solid #e7dfcb;border-radius:15px;padding:24px;box-shadow:0 8px 28px #091e2726}
+section{margin-top:22px}
+button,input,select,textarea{font:inherit}
+button{border:0;border-radius:8px;background:#426d5d;color:white;padding:10px 14px;cursor:pointer;font-size:12px}
+button:hover{filter:brightness(.94)}
+button:disabled{opacity:.4;cursor:default}
+header>button{background:#efcf83;color:#354836;font-weight:bold}
+.secondary{background:#e8eddf;color:#48623c}
+.danger{background:#f7eae5;color:#965745}
+input,select,textarea{width:100%;padding:11px;border:1px solid #cbd7c2;border-radius:8px;color:#294337;background:white}
+textarea{resize:vertical}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid #b59a52;outline-offset:3px}
+label{display:block;font-size:12px;margin:12px 0 7px}
+.grid,.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.actions{flex-wrap:wrap;margin-top:16px}
+.date{justify-content:center;flex-wrap:wrap;margin:24px 0;font-size:13px}
+.date strong{color:#f3edd9}
+.stat{padding:17px}
+.stat span{font-size:11px;color:#6c7963}
+.stat strong{display:block;font-size:26px;margin-top:8px}
+progress{display:block;width:100%;height:12px;accent-color:#9b7935;margin-top:14px}
+.heading h2{margin:0}
+.heading select{width:auto;font-size:12px}
+.habit,.badge-card{padding:20px 0;border-bottom:1px solid #e8e5d7}
+.habit:last-child,.badge-card:last-child{border:0}
+.name,.badge-title{font-weight:bold;overflow-wrap:anywhere}
+.buttons{display:flex;gap:6px;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end}
+.buttons button{font-size:11px;padding:7px 9px}
+.memo{overflow-wrap:anywhere;white-space:pre-wrap}
+.record{background:#f2f2e7;padding:14px;border-radius:10px;margin-top:12px}
+.record label{margin-top:0}
+.percent,.level{font-size:24px;color:#846123}
+.percent{margin-left:auto}
+.streak,.reward-note{font-size:11px;color:#587344;margin-top:10px}
+.reward-note{color:#80601f;overflow-wrap:anywhere}
+.empty{text-align:center;color:#6c7963;padding:24px;font-size:13px}
+#week,.calendar,.calendar-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.day{background:#edf1e2;border-radius:8px;padding:12px 2px;text-align:center;font-size:10px}
+.day strong{display:block;font-size:18px;margin:8px 0}
+#message{position:fixed;z-index:60;bottom:calc(92px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(740px,calc(100% - 32px));max-height:180px;overflow:auto;font-size:12px;line-height:1.8;background:#eaf0e3;border-radius:9px;padding:12px;box-shadow:0 5px 20px #0002;overflow-wrap:anywhere}
+#message:empty{display:none}
+#message.error,.save-error{color:#9b453b}
+#message.error{background:#faece7}
+.save-error{font-size:12px}
+.game-panel{background:linear-gradient(120deg,#fff0c9,#fffaf0);border-color:#dbbf79;margin-top:16px}
+.badge-title{font-size:13px}
+.badge-reward{font-size:12px;color:#796a43;line-height:1.8;overflow-wrap:anywhere}
+.badge-card button{margin-top:8px}
+fieldset{border:1px solid #e2e5d6;border-radius:10px;margin:18px 0 0;padding:14px}
+.record fieldset{border:0;padding:0;margin:0}
+legend{font-size:12px;color:#6c7963}
+.calendar-week{text-align:center;margin:20px 0 10px;font-size:11px;color:#75836a}
+.calendar-day,.calendar-blank{height:68px}
+.calendar-day{padding:6px 2px;background:#eff0ec;color:#526155;border:1px solid transparent;font-size:12px}
+.calendar-day.plan-normal,.normal-key{background:#e0edf8;color:#315c79}
+.calendar-day.plan-busy,.busy-key{background:#fff0bf;color:#7d5b15}
+.calendar-day.plan-rest,.rest-key{background:#eee2f6;color:#705086}
+.calendar-day.selected{border:2px solid #a48436}
+.calendar-day.today{box-shadow:inset 0 -3px #9c7c3d}
+.plan-label{display:block;font-size:10px;margin:3px 0}
+.result-label{display:inline-block;margin:2px 0 0;padding:2px 6px;border-radius:5px;background:#ffffff99;color:#6d7869;font-size:10px;line-height:1.3}
+.complete .result-label{background:#d4e8c4;color:#325b35}
+.partial .result-label{background:#fff9df;color:#7d641e}
+.zero .result-label{background:#f6ded0;color:#8c4d38}
+.plan-key{display:inline-block;padding:3px 7px;margin:3px 0;border-radius:5px;font-size:11px}
+.support-card{border:1px solid #e3e0cd;border-radius:10px;padding:16px;margin-top:12px;background:#fffdf7}
+.support-card strong{font-size:13px;overflow-wrap:anywhere}
+.support-card button{margin-top:10px}
+.return-badge{background:#e9efdf;border-radius:8px;padding:12px;margin:12px 0;font-size:12px;overflow-wrap:anywhere}
+#month-label{font-size:13px;white-space:nowrap}
+#diary-save{min-height:20px}
+[hidden]{display:none!important}
+.restart-panel{background:#f0f5e8}
+.restart-steps{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}
+.restart-step{padding:7px 10px;border-radius:8px;background:#edece2;font-size:12px}
+.restart-step.done{background:#dcebcf;color:#42623a}
+dialog{max-width:460px;width:calc(100% - 32px);max-height:calc(100dvh - 32px);overflow:auto;border:1px solid #e7dfcb;border-radius:15px;padding:24px;color:#294337;background:#fffdf7}
+dialog::backdrop{background:#102a3888}
+.forecast-panel{background:#f3f6ed}
+.forecast-card{border:1px solid #dfe4d6;border-left:4px solid #c0cbb5;border-radius:10px;padding:15px;margin-top:12px;background:#fffdf7}
+.forecast-card.high{border-left-color:#bf8057}
+.forecast-card.medium{border-left-color:#c6a24e}
+.forecast-card.done{border-left-color:#6e9558}
+.forecast-card strong{font-size:13px;overflow-wrap:anywhere}
+.forecast-label{font-size:10px;padding:5px 8px;border-radius:6px;background:#edf0e5;white-space:nowrap}
+.forecast-card.high .forecast-label{background:#f6e5d7;color:#8c5635}
+.forecast-card.medium .forecast-label{background:#fff1cb;color:#806522}
+.forecast-card details{font-size:11px;color:#718167;margin:12px 0}
+.forecast-card button{margin-top:8px}
+#prediction-updated{font-size:10px;color:#819078;white-space:nowrap}
+.page-title{color:#f3edd9;font-size:18px;margin:18px 0 0}
+.bottom-nav{position:fixed;z-index:50;bottom:calc(8px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(772px,calc(100% - 24px));display:grid;grid-template-columns:repeat(5,1fr);gap:3px;padding:8px 6px;background:#fffdf7f5;border:1px solid #e7dfcb;border-radius:16px;box-shadow:0 5px 30px #071d3540;backdrop-filter:blur(12px)}
+.bottom-nav button{display:grid;gap:3px;justify-items:center;align-content:center;min-height:52px;background:transparent;color:#6b7a66;font-size:11px;padding:6px 2px}
+.bottom-nav button>span{font-size:22px;line-height:1}
+.bottom-nav button[aria-selected="true"]{background:#e8eddc;color:#335c44;font-weight:bold}
+.subnav{display:flex;gap:7px;margin-top:18px}
+.subnav button{flex:1;background:#e5e9dd;color:#5b7054;font-size:12px}
+.subnav button[aria-pressed="true"]{background:#efcf83;color:#354836;font-weight:bold}
+.home-today .stats{margin-top:20px}
+.home-today .stat{box-shadow:none;border:0;background:#f1f2e7;padding:12px}
+.home-support .note{margin-bottom:0}
+.home-support h2{margin-bottom:5px}
+.home-today .heading small{white-space:nowrap}
+#cloud-status,#cloud-identity{overflow-wrap:anywhere}
+@media(max-width:550px){
+ main{margin:0 auto;padding:12px 16px calc(106px + env(safe-area-inset-bottom))}
+ header{padding:10px 0 2px}
+ header .note{margin:7px 0}
+ section{padding:17px;margin-top:16px}
+ h1{font-size:24px}
+ header>button{padding:10px;font-size:11px}
+ .grid,.stats{gap:8px}
+ .stat{padding:12px 9px}
+ .stat strong{font-size:22px}
+ .stat span,.grid label{font-size:10px}
+ .heading{align-items:flex-start}
+ .name{font-size:13px}
+ .day strong{font-size:15px}
+ .record input,.record select{padding:9px 5px}
+ .calendar,.calendar-week{gap:4px}
+ .calendar-day,.calendar-blank{height:60px}
+ .calendar-day{font-size:11px}
+ .plan-label,.result-label{font-size:9px}
+ .result-label{padding:2px 3px}
+ #review-fields .grid{grid-template-columns:1fr}
+ #month-label{font-size:12px}
+ .page-title{margin-top:16px;font-size:16px}
+ .bottom-nav button{font-size:10px}
+ .bottom-nav button>span{font-size:21px}
+ .home-support{padding-top:14px;padding-bottom:14px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div><h1>✦ QUESTEP</h1><p class="note">毎日の一歩が、冒険になる。</p></div>
+ <button id="add">＋ 習慣を登録</button>
+</header>
+<div id="message" role="status" aria-live="polite"></div>
+
+<div id="page-home" class="page" role="tabpanel" aria-labelledby="tab-home">
+ <h2 class="page-title" tabindex="-1">ホーム</h2>
+ <section class="home-today">
+  <div class="heading"><h2>今日の進み具合</h2><small id="home-date" class="note"></small></div>
+  <div class="stats">
+   <div class="stat"><span>習慣</span><strong id="home-total"></strong></div>
+   <div class="stat"><span>達成</span><strong id="home-done"></strong></div>
+   <div class="stat"><span>達成率</span><strong id="home-rate"></strong></div>
+  </div>
+  <progress id="home-progress" max="100" value="0" aria-label="今日の達成率"></progress>
+  <div class="actions">
+   <button data-page="records" data-today="true">今日を記録する</button>
+   <button class="secondary" data-page="calendar" data-today="true" data-calendar="diary">予定・メモ</button>
+  </div>
+ </section>
+ <section class="game-panel">
+  <div class="heading"><h2>あなたの冒険記録</h2><strong class="level" id="level">Lv. 1</strong></div>
+  <progress id="level-progress" max="100" value="0" aria-label="次のレベルまでの経験値"></progress>
+  <p class="note" id="game-summary"></p>
+ </section>
+ <section class="home-support">
+  <div class="heading">
+   <div><h2>継続サポート</h2><p class="note" id="home-attention"></p></div>
+   <button class="secondary" data-page="support" data-support="forecast">確認する →</button>
+  </div>
+ </section>
+</div>
+
+<div id="page-calendar" class="page" role="tabpanel" aria-labelledby="tab-calendar" hidden>
+ <h2 class="page-title" tabindex="-1">カレンダー</h2>
+ <div class="subnav" aria-label="表示の切り替え">
+  <button type="button" data-sub="calendar" data-view="month" aria-pressed="true">月間</button>
+  <button type="button" data-sub="calendar" data-view="diary" aria-pressed="false">予定・メモ</button>
+  <button type="button" data-sub="calendar" data-view="week" aria-pressed="false">週間</button>
+ </div>
+ <div data-subpanel="calendar" data-view="month">
+  <section>
+   <div class="heading">
+    <h2>冒険カレンダー</h2>
+    <div class="buttons">
+     <button id="month-prev" class="secondary" aria-label="前の月">←</button>
+     <strong id="month-label"></strong>
+     <button id="month-next" class="secondary" aria-label="次の月">→</button>
+    </div>
+   </div>
+   <div class="calendar-week" aria-hidden="true">
+    <span>日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span>
+   </div>
+   <div id="calendar" class="calendar" aria-label="日付を選択"></div>
+   <p class="note">
+    <span class="plan-key normal-key">青：通常</span>
+    <span class="plan-key busy-key">黄：忙しい</span>
+    <span class="plan-key rest-key">紫：休み</span><br>
+    背景＝予定 ／ 下段＝達成率 ／ 灰色＝未設定
+   </p>
+  </section>
+ </div>
+ <div data-subpanel="calendar" data-view="diary" hidden>
+  <section>
+   <h2 id="diary-title">予定とふりかえり</h2>
+   <form id="diary-form">
+    <label for="day-plan">この日の予定</label>
+    <select id="day-plan">
+     <option value="" disabled>予定を選択</option>
+     <option value="normal">通常日</option>
+     <option value="busy">忙しい日</option>
+     <option value="rest">休む予定の日</option>
+    </select>
+    <label for="plan-memo">予定メモ（任意）</label>
+    <input id="plan-memo" maxlength="200" placeholder="例：残業の予定。練習は短めにする">
+    <fieldset id="review-fields">
+     <legend>1日のふりかえり</legend>
+     <div class="grid">
+      <div>
+       <label for="capacity">今日の余裕</label>
+       <select id="capacity">
+        <option value="unknown">未選択</option>
+        <option value="room">余裕あり</option>
+        <option value="normal">普通</option>
+        <option value="busy">忙しい</option>
+       </select>
+      </div>
+      <div>
+       <label for="energy">体調・気分</label>
+       <select id="energy">
+        <option value="unknown">未選択</option>
+        <option value="good">元気</option>
+        <option value="normal">普通</option>
+        <option value="tired">疲れている</option>
+       </select>
+      </div>
+      <div>
+       <label for="reason">難しかった理由</label>
+       <select id="reason">
+        <option value="unknown">未選択</option>
+        <option value="time">時間がなかった</option>
+        <option value="tired">疲れ</option>
+        <option value="forgot">忘れた</option>
+        <option value="other">その他</option>
+       </select>
+      </div>
+     </div>
+     <label for="day-memo">進捗メモ（任意）</label>
+     <textarea id="day-memo" rows="3" maxlength="1000" placeholder="できたことや、次に試したい工夫をひとこと"></textarea>
+    </fieldset>
+    <p class="note" id="diary-hint"></p>
+    <p id="diary-save" class="note" role="status" aria-live="polite"></p>
+    <button id="retry-diary" type="button" class="secondary" hidden>再試行</button>
+   </form>
+  </section>
+  <div class="actions"><button class="secondary" data-page="records">この日の実績へ →</button></div>
+ </div>
+ <div data-subpanel="calendar" data-view="week" hidden>
+  <section>
+   <h2>1週間の冒険ログ</h2>
+   <p class="note">選んだ日までの7日間の全体達成率。未記録の日は「・」で表示します。</p>
+   <div id="week"></div>
+  </section>
+  <button class="secondary" data-sub="calendar" data-view="month">日付を選ぶ</button>
+ </div>
+</div>
+
+<div id="page-records" class="page" role="tabpanel" aria-labelledby="tab-records" hidden>
+ <h2 class="page-title" tabindex="-1">実績を記録</h2>
+ <div class="date">
+  <button id="prev" class="secondary" aria-label="前の日">←</button>
+  <strong id="date"></strong>
+  <button id="next" class="secondary" aria-label="次の日">→</button>
+  <button id="today" class="secondary">今日に戻る</button>
+ </div>
+ <div class="stats">
+  <div class="stat"><span>登録した習慣</span><strong id="total"></strong></div>
+  <div class="stat"><span>100%達成</span><strong id="completed"></strong></div>
+  <div class="stat"><span>1日の達成率</span><strong id="rate"></strong></div>
+ </div>
+ <progress id="progress" max="100" value="0" aria-label="1日の達成率"></progress>
+ <section>
+  <div class="heading">
+   <h2>この日のクエスト</h2>
+   <select id="filter" aria-label="表示条件">
+    <option value="all">すべて</option>
+    <option value="pending">100%未満</option>
+    <option value="done">100%達成</option>
+   </select>
+  </div>
+  <div id="list"></div>
+ </section>
+</div>
+
+<div id="page-support" class="page" role="tabpanel" aria-labelledby="tab-support" hidden>
+ <h2 class="page-title" tabindex="-1">継続をサポート</h2>
+ <div class="subnav" aria-label="表示の切り替え">
+  <button type="button" data-sub="support" data-view="forecast" aria-pressed="true">継続の見通し</button>
+  <button type="button" data-sub="support" data-view="restart" aria-pressed="false">おかえりモード</button>
+ </div>
+ <div data-subpanel="support" data-view="forecast">
+  <section class="forecast-panel">
+   <div class="heading"><h2>🧭 継続の見通し</h2><small id="prediction-updated"></small></div>
+   <p class="note">習慣ごとの履歴・曜日・達成時刻・今日の予定から自動計算します。アプリを開いている間は1分ごとに更新します。</p>
+   <div id="predictions"></div>
+   <p class="note">履歴の傾向による目安です。未記録を失敗とは扱わず、確実な予測や発生確率としては表示しません。予測計算は端末内で行います。クラウド共有を設定した場合は、記録を共有先に保存します。</p>
+  </section>
+ </div>
+ <div data-subpanel="support" data-view="restart" hidden>
+  <section class="restart-panel">
+   <h2>🌱 おかえりモード</h2>
+   <p class="note">止まった日数より、戻ってきた一歩を大切に。今日・明日から始める復帰プランです。</p>
+   <div id="restart-plans"></div>
+   <p class="note">連続3日ではなく、取り組めた日を3回積み重ねます。間が空いても進捗はリセットされません。1日に進むのは1ステップまで。実績を下げると進捗も再計算されます。</p>
+  </section>
+ </div>
+</div>
+
+<div id="page-settings" class="page" role="tabpanel" aria-labelledby="tab-settings" hidden>
+ <h2 class="page-title" tabindex="-1">設定・バッジ</h2>
+ <section id="cloud-section">
+  <h2>☁ パソコン・スマホで共有</h2>
+  <p class="note">同じ公開URLを開き、同じアカウントでログインすると同期します。未設定の間は、このブラウザだけに保存します。</p>
+  <details id="cloud-setup">
+   <summary>共有先の設定（初回のみ）</summary>
+   <label for="cloud-url">Supabase Project URL</label>
+   <input id="cloud-url" type="url" placeholder="https://xxxxx.supabase.co" autocomplete="off">
+   <label for="cloud-key">Publishable key または anon public key</label>
+   <input id="cloud-key" autocomplete="off" placeholder="sb_publishable_…">
+   <p class="note">公開用キーだけを使います。secret / service_role キーは入力しないでください。設定はこの端末に保存します。</p>
+   <button id="cloud-config" type="button">共有先を設定</button>
+  </details>
+  <form id="cloud-auth">
+   <label for="cloud-email">メールアドレス</label>
+   <input id="cloud-email" type="email" autocomplete="username" required>
+   <label for="cloud-password">パスワード（8文字以上）</label>
+   <input id="cloud-password" type="password" minlength="8" autocomplete="current-password" required>
+   <div class="actions">
+    <button type="submit">ログイン</button>
+    <button id="cloud-signup" type="button" class="secondary">アカウント作成</button>
+   </div>
+  </form>
+  <p id="cloud-status" class="note" role="status" aria-live="polite">共有は未設定です。</p>
+  <p id="cloud-identity" class="note"></p>
+  <div id="cloud-downloads" class="actions"></div>
+  <div id="cloud-connected" hidden>
+   <div class="actions">
+    <button id="cloud-sync" type="button">今すぐ同期</button>
+    <button id="cloud-logout" type="button" class="secondary">ログアウト</button>
+   </div>
+   <p class="note">開いている間と画面に戻った時に同期します。通信できない間も端末に保存します。ログアウト後も、この端末の記録は残ります。</p>
+  </div>
+  <div id="cloud-conflict" hidden>
+   <p class="note">端末とクラウドの内容が違います。下書きを保存してから、残す方を選んでください。選択前の両方の記録は、このブラウザに退避します。選んだ方の記録全体で置き換えます。</p>
+   <div class="actions">
+    <button id="cloud-pull" type="button">クラウドの記録を使う</button>
+    <button id="cloud-push" type="button" class="secondary">この端末の記録を使う</button>
+    <button id="cloud-copies" type="button" class="secondary">両方をバックアップ</button>
+   </div>
+  </div>
+  <button id="cloud-rescue" type="button" class="secondary" style="margin-top:12px">上書き前の退避データを保存</button>
+  <p class="note">古いファイルから移る場合は、先にバックアップし、新しいアプリの「記録を復元」で読み込んでください。</p>
+ </section>
+
+ <section>
+  <h2>🏅 7日連続バッジとご褒美</h2>
+  <div id="badges"></div>
+  <div id="return-badges"></div>
+  <p class="note">同じ習慣を7日連続で100%達成すると獲得できます。バッジとご褒美は1習慣につき1回。ご褒美は自分で用意するものです。</p>
+ </section>
+ <section>
+  <h2>冒険記録のバックアップ</h2>
+  <p class="note">習慣・経験値・予定・ふりかえり・バッジをまとめて保存できます。復元すると現在の記録が置き換わります。ログイン情報は含めません。</p>
+  <div class="actions">
+   <button id="export" class="secondary">バックアップ</button>
+   <button id="import" class="secondary">記録を復元</button>
+  </div>
+  <input id="import-file" type="file" accept=".json,application/json" hidden>
+ </section>
+ <section>
+  <details>
+   <summary>使い方・保存について</summary>
+   <p class="note">予定とメモは自動保存、実績は保存ボタンで確定します。記録はこのブラウザに保存され、共有先を設定して同じアカウントでログインすると他の端末と同期します。予測は履歴の傾向による目安です。アプリを閉じた間の通知はありません。予定した休みは連続記録を維持し、達成日数には加算しません。経験値は1習慣1日最大10XP、100XPでレベルアップします。</p>
+  </details>
+ </section>
+</div>
+</main>
+
+<dialog id="editor">
+ <h2 id="editor-title">新しいクエストを登録</h2>
+ <form id="form">
+  <label for="name">習慣の名前</label>
+  <input id="name" maxlength="60" placeholder="例：ギターの練習" required>
+  <div class="grid">
+   <div>
+    <label for="type">記録の種類</label>
+    <select id="type"><option value="time">時間</option><option value="count">回数</option></select>
+   </div>
+   <div>
+    <label for="goal">1日の目標量</label>
+    <input id="goal" type="number" min="0.01" max="1000000" step="any" value="10" required>
+   </div>
+   <div><label for="unit">単位</label><select id="unit"></select></div>
+  </div>
+  <label for="memo">目標メモ（任意）</label>
+  <input id="memo" maxlength="100" placeholder="例：4つのコード変更をスムーズに行う">
+  <label for="reward">7日連続達成のご褒美（任意）</label>
+  <input id="reward" maxlength="100" placeholder="例：好きなスイーツを買う">
+  <p class="note">時間は「分・時間」、回数は「回」。目標10分・実績5分なら50%です。</p>
+  <div class="actions">
+   <button id="submit" type="submit">登録する</button>
+   <button id="cancel" class="secondary" type="button">キャンセル</button>
+  </div>
+ </form>
+</dialog>
+
+<dialog id="restart-dialog">
+ <form id="restart-form">
+  <h2 id="restart-title">復帰プラン</h2>
+  <label for="restart-start">いつから戻る？</label>
+  <select id="restart-start"></select>
+  <label for="restart-reason">続けにくかった理由</label>
+  <select id="restart-reason">
+   <option value="other">その他・選ばなくても大丈夫</option>
+   <option value="busy">忙しかった</option>
+   <option value="tired">疲れていた</option>
+   <option value="forgot">忘れてしまった</option>
+   <option value="high">目標が大きかった</option>
+  </select>
+  <label for="restart-anchor">取り組むきっかけ（任意）</label>
+  <input id="restart-anchor" maxlength="100" placeholder="例：夕食後にギターを手に取る">
+  <p class="note">最初は2分・1回から、次は半分、最後に元の目標へ。元の目標が小さい場合は、その目標を超えない量にします。開始しただけで実績は付きません。</p>
+  <div class="actions">
+   <button type="submit">このプランで再開する</button>
+   <button id="restart-close" type="button" class="secondary">キャンセル</button>
+  </div>
+ </form>
+</dialog>
+
+<nav class="bottom-nav" role="tablist" aria-label="メインメニュー">
+ <button id="tab-home" type="button" role="tab" data-page="home" aria-controls="page-home" aria-selected="true" tabindex="0"><span aria-hidden="true">⌂</span>ホーム</button>
+ <button id="tab-calendar" type="button" role="tab" data-page="calendar" aria-controls="page-calendar" aria-selected="false" tabindex="-1"><span aria-hidden="true">▦</span>カレンダー</button>
+ <button id="tab-records" type="button" role="tab" data-page="records" aria-controls="page-records" aria-selected="false" tabindex="-1"><span aria-hidden="true">✓</span>記録</button>
+ <button id="tab-support" type="button" role="tab" data-page="support" aria-controls="page-support" aria-selected="false" tabindex="-1"><span aria-hidden="true">✧</span>サポート</button>
+ <button id="tab-settings" type="button" role="tab" data-page="settings" aria-controls="page-settings" aria-selected="false" tabindex="-1"><span aria-hidden="true">⚙</span>設定</button>
+</nav>
+
+<script>
+'use strict';
+
+const $=id=>document.getElementById(id);
+const K='mainichi-single-file-v1';
+const KEYS=[K,K+'-game-v1',K+'-support-v1'];
+const TIME=['分','時間'];
+const UNITS=[...TIME,'回','ページ','km','セット'];
+
+let habits=[],game={earned:{},badges:[]};
+let support={days:{},returns:[],plans:{}};
+let selected=today(),month=monthOf(selected),editing=null;
+let blocked=false,timer,composing=false;
+
+const drafts=new Map(),statuses=new Map();
+const copy=x=>JSON.parse(JSON.stringify(x));
+const esc=x=>String(x).replace(/[&<>"']/g,c=>({
+ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+}[c]));
+const html=(id,value)=>$(id).innerHTML=value;
+const opts=(values,current)=>values.map(v=>
+ `<option value="${esc(v)}" ${v===current?'selected':''}>${esc(v)}</option>`
+).join('');
+
+function today(){
+ const d=new Date();
+ d.setHours(12,0,0,0);
+ return d;
+}
+function key(d){
+ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+function shift(d,n){
+ const r=new Date(d);
+ r.setDate(r.getDate()+n);
+ return r;
+}
+function monthOf(d){
+ const r=new Date(d);
+ r.setDate(1);
+ return r;
+}
+function validDay(s){
+ return typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&key(new Date(s+'T12:00:00'))===s;
+}
+function num(n,min=0){
+ return typeof n==='number'&&Number.isFinite(n)&&n>=min&&n<=1e6;
+}
+function check(ok){
+ if(!ok)throw Error('形式が不正です');
+}
+function object(x){
+ return x&&typeof x==='object'&&!Array.isArray(x);
+}
+let toastTimer;
+function message(s,error=false){
+ clearTimeout(toastTimer);
+ $('message').textContent=s;
+ $('message').className=error?'error':'';
+ if(!error)toastTimer=setTimeout(()=>$('message').textContent='',4500);
+}
+function defaults(){
+ return {plan:'normal',planMemo:'',capacity:'unknown',energy:'unknown',reason:'unknown',memo:''};
+}
+
+function normalize(data){
+ check(Array.isArray(data)&&data.length<=1000);
+ return data.map(h=>{
+  check(object(h)&&typeof h.name==='string'&&h.name.trim()&&h.name.length<=60);
+  const goal=h.goal??1,unit=h.unit??'回',memo=h.memo??h.note??'',records={};
+  check(num(goal,.01)&&UNITS.includes(unit)&&typeof memo==='string'&&memo.length<=100);
+  if(h.records!==undefined){
+   check(object(h.records));
+   for(const [d,r]of Object.entries(h.records)){
+    check(validDay(d)&&object(r)&&num(r.actual)&&num(r.goal,.01)&&UNITS.includes(r.unit));
+    records[d]={
+     actual:r.actual,goal:r.goal,unit:r.unit,
+     ...(typeof r.completedAt==='string'&&r.completedAt.length<=64&&!isNaN(Date.parse(r.completedAt))?{completedAt:r.completedAt}:{})
+    };
+   }
+  }else{
+   const days=h.days??h.completed??[];
+   check(Array.isArray(days)&&days.every(validDay));
+   for(const d of days)records[d]={actual:goal,goal,unit};
+  }
+  return {...h,name:h.name.trim(),goal,unit,memo,records,reward:typeof h.reward==='string'?h.reward.slice(0,100):''};
+ });
+}
+function validateGame(x){
+ check(object(x)&&object(x.earned)&&Array.isArray(x.badges));
+ const out={earned:{},badges:[]},seen=new Set();
+ for(const [id,days]of Object.entries(x.earned)){
+  check(id.startsWith('habit-')&&object(days));
+  out.earned[id]={};
+  for(const [d,n]of Object.entries(days)){
+   check(validDay(d)&&Number.isInteger(n)&&n>=0&&n<=10);
+   out.earned[id][d]=n;
+  }
+ }
+ for(const b of x.badges){
+  check(object(b)&&typeof b.habitId==='string'&&b.habitId.startsWith('habit-')&&!seen.has(b.habitId)&&typeof b.name==='string'&&b.name.length<=60&&typeof b.reward==='string'&&b.reward.length<=100&&typeof b.claimed==='boolean');
+  seen.add(b.habitId);
+  out.badges.push({habitId:b.habitId,name:b.name,reward:b.reward,claimed:b.claimed});
+ }
+ return out;
+}
+function validateSupport(x){
+ check(object(x)&&object(x.days)&&Array.isArray(x.returns));
+ const out={days:{},returns:[],plans:{}},seen=new Set();
+ for(const [d,v]of Object.entries(x.days)){
+  check(validDay(d)&&object(v));
+  const a={...defaults(),...v};
+  check(['normal','busy','rest'].includes(a.plan)&&['unknown','room','normal','busy'].includes(a.capacity)&&['unknown','good','normal','tired'].includes(a.energy)&&['unknown','time','tired','forgot','other'].includes(a.reason)&&typeof a.memo==='string'&&a.memo.length<=1000&&typeof a.planMemo==='string'&&a.planMemo.length<=200);
+  out.days[d]=a;
+ }
+ for(const b of x.returns){
+  check(object(b)&&typeof b.habitId==='string'&&b.habitId.startsWith('habit-')&&!seen.has(b.habitId)&&typeof b.name==='string'&&b.name.length<=60&&validDay(b.date));
+  seen.add(b.habitId);
+  out.returns.push({habitId:b.habitId,name:b.name,date:b.date});
+ }
+ check(object(x.plans??{}));
+ for(const [id,p]of Object.entries(x.plans??{})){
+  check(id.startsWith('habit-')&&object(p)&&validDay(p.start)&&num(p.goal,.01)&&UNITS.includes(p.unit)&&['busy','tired','forgot','high','other'].includes(p.reason)&&typeof p.anchor==='string'&&p.anchor.length<=100);
+  out.plans[id]={start:p.start,goal:p.goal,unit:p.unit,reason:p.reason,anchor:p.anchor};
+ }
+ return out;
+}
+
+try{
+ habits=normalize(JSON.parse(localStorage.getItem(KEYS[0])||'[]'));
+ const g=localStorage.getItem(KEYS[1]),s=localStorage.getItem(KEYS[2]);
+ if(g)game=validateGame(JSON.parse(g));
+ if(s)support=validateSupport(JSON.parse(s));
+}catch{
+ blocked=true;
+ message('記録を読み込めません。保護のため保存を停止しています。バックアップから復元してください。',true);
+}
+
+const rest=d=>support.days[d]?.plan==='rest';
+const recorded=d=>habits.some(h=>Object.hasOwn(h.records,d));
+
+function ratio(h,d){
+ const r=h.records[d];
+ return r?Math.min(r.actual/r.goal,1):0;
+}
+function daily(d){
+ return habits.length?Math.round(habits.reduce((s,h)=>s+ratio(h,d),0)/habits.length*100):0;
+}
+function streak(h){
+ const first=Object.keys(h.records).sort()[0];
+ let d=today(),n=0;
+ if(!first)return 0;
+ if(!rest(key(d))&&ratio(h,key(d))<1)d=shift(d,-1);
+ while(key(d)>=first){
+  if(!rest(key(d))){
+   if(ratio(h,key(d))<1)break;
+   n++;
+  }
+  d=shift(d,-1);
+ }
+ return n;
+}
+function connected(a,b){
+ for(let d=shift(new Date(a+'T12:00:00'),1);key(d)<b;d=shift(d,1)){
+  if(!rest(key(d)))return false;
+ }
+ return true;
+}
+function step(h){
+ const r=h.records[key(today())]||h;
+ return {
+  goal:r.goal,unit:r.unit,
+  target:Math.round(Math.min(r.goal,r.unit==='時間'?2/60:r.unit==='分'?2:1)*1e6)/1e6
+ };
+}
+function recovery(h){
+ const now=key(today());
+ const last=Object.keys(h.records).filter(d=>d<now&&h.records[d].actual>0).sort().pop();
+ if(!last)return '';
+ let empty=0,zero=0;
+ for(let d=shift(new Date(last+'T12:00:00'),1);key(d)<now;d=shift(d,1)){
+  const k=key(d);
+  if(rest(k))continue;
+  if(!h.records[k])empty++;
+  else if(h.records[k].actual===0)zero++;
+ }
+ return zero?'前回の取り組みのあとに実績0の記録があります。':empty>=1?'記録のない日が'+empty+'日あります。未記録は失敗とは限りません。':'';
+}
+function updateGrowth(){
+ const now=key(today()),ids=new Set();
+ for(const h of habits){
+  if(typeof h.gameId!=='string'||!h.gameId.startsWith('habit-')||ids.has(h.gameId)){
+   h.gameId='habit-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
+  }
+  ids.add(h.gameId);
+  const earned=game.earned[h.gameId]??(game.earned[h.gameId]={});
+  for(const d of Object.keys(h.records)){
+   if(d<=now)earned[d]=Math.floor(ratio(h,d)*10+1e-6);
+  }
+  let previous='',run=0,best=0;
+  for(const d of Object.keys(h.records).filter(d=>d<=now&&!rest(d)&&ratio(h,d)>=1).sort()){
+   run=previous&&connected(previous,d)?run+1:1;
+   best=Math.max(best,run);
+   previous=d;
+  }
+  let badge=game.badges.find(b=>b.habitId===h.gameId);
+  if(best>=7&&!badge){
+   badge={habitId:h.gameId,name:h.name,reward:h.reward,claimed:false};
+   game.badges.push(badge);
+  }
+  if(badge&&!badge.claimed)badge.reward=h.reward;
+  const plan=support.plans[h.gameId];
+  const returned=plan?restartProgress(h,plan).days.includes(now):recovery(h)&&h.records[now]?.actual>=step(h).target;
+  if(!rest(now)&&returned&&!support.returns.some(b=>b.habitId===h.gameId)){
+   support.returns.push({habitId:h.gameId,name:h.name,date:now});
+  }
+ }
+}
+function save(change,paint=true){
+ if(blocked){
+  message('保存できません。バックアップから復元してください。',true);
+  return false;
+ }
+ const previous=copy([habits,game,support]);
+ let old;
+ try{
+  old=KEYS.map(k=>localStorage.getItem(k));
+  change();
+  updateGrowth();
+  [habits,game,support].forEach((v,i)=>localStorage.setItem(KEYS[i],JSON.stringify(v)));
+ }catch{
+  [habits,game,support]=previous;
+  if(old)try{
+   old.forEach((v,i)=>v===null?localStorage.removeItem(KEYS[i]):localStorage.setItem(KEYS[i],v));
+  }catch{
+   blocked=true;
+  }
+  render(paint);
+  message('保存できませんでした。保存設定や空き容量をご確認ください。',true);
+  return false;
+ }
+ render(paint);
+ cloudQueue();
+ return true;
+}
+
+function render(paint=true){
+ const d=key(selected),now=key(today());
+ const xp=Object.values(game.earned).reduce((s,days)=>s+Object.values(days).reduce((a,b)=>a+b,0),0);
+ $('date').textContent=selected.toLocaleDateString('ja-JP',{month:'long',day:'numeric',weekday:'short'})+(d===now?' · 今日':'');
+ $('next').disabled=d>=now;
+ $('today').hidden=d===now;
+ $('total').textContent=habits.length+'個';
+ $('completed').textContent=habits.filter(h=>ratio(h,d)>=1).length+'個';
+ $('rate').textContent=daily(d)+'%';
+ $('progress').value=daily(d);
+ $('level').textContent='Lv. '+(Math.floor(xp/100)+1);
+ $('level-progress').value=xp%100;
+ $('game-summary').textContent=`累計 ${xp} XP ／ 次のレベルまで ${100-xp%100} XP ／ バッジ ${game.badges.length}個`;
+
+ if(paint)renderHabits();
+ else document.querySelectorAll('.habit').forEach(c=>c.querySelector('.streak').textContent=streakText(habits[c.dataset.i]));
+
+ html('week',Array.from({length:7},(_,i)=>{
+  const a=shift(selected,i-6),k=key(a);
+  return `<div class="day">${a.getMonth()+1}/${a.getDate()}<strong>${rest(k)?'休':recorded(k)?daily(k)+'%':'・'}</strong></div>`;
+ }).join(''));
+
+ html('badges',game.badges.map((b,i)=>`
+  <div class="badge-card">
+   <div class="badge-title">🏅 ${esc(b.name)} — 7日連続達成</div>
+   <p class="badge-reward">${b.reward?'🎁 '+esc(b.reward):'ご褒美は習慣の編集から設定できます。'}</p>
+   ${b.claimed?'<p class="note">✓ 受け取り済み</p>':b.reward?`<button data-action="claim" data-i="${i}">ご褒美を受け取った</button>`:''}
+  </div>`).join('')||'<p class="note">最初の7日連続バッジを目指そう！</p>');
+
+ html('return-badges',support.returns.map(b=>`
+  <div class="return-badge">🌱 おかえりバッジ：${esc(b.name)} ／ ${esc(b.date)}</div>
+ `).join(''));
+
+ renderCalendar();
+ renderDiary();
+ renderRestarts();
+ renderPredictions();
+}
+function streakText(h){
+ return `連続 ${streak(h)} 日 ／ 累計100%達成 ${Object.values(h.records).filter(r=>r.actual>=r.goal).length} 日`;
+}
+function renderHabits(){
+ const d=key(selected),future=d>key(today()),filter=$('filter').value;
+ html('list',habits.map((h,i)=>{
+  const rate=ratio(h,d);
+  if(filter==='done'&&rate<1||filter==='pending'&&rate>=1)return '';
+  const r=h.records[d],g=r?r.goal:h.goal,u=r?r.unit:h.unit;
+  return `
+  <article class="habit" data-i="${i}">
+   <div class="heading">
+    <strong class="name">${esc(h.name)}</strong>
+    <div class="buttons">
+     <button class="secondary" data-action="restart" data-i="${i}">復帰プラン</button>
+     <button class="secondary" data-action="edit" data-i="${i}">編集</button>
+     <button class="danger" data-action="delete" data-i="${i}">削除</button>
+    </div>
+   </div>
+   ${h.memo?`<p class="note memo">${esc(h.memo)}</p>`:''}
+   <form class="record" data-i="${i}">
+    <fieldset ${future?'disabled':''}>
+     <div class="grid">
+      <div>
+       <label for="unit-${i}">単位</label>
+       <select id="unit-${i}" data-old="${esc(u)}">${opts([...new Set(['分','時間','回',u])],u)}</select>
+      </div>
+      <div>
+       <label for="goal-${i}">目標</label>
+       <input id="goal-${i}" type="number" min="0.01" max="1000000" step="any" value="${g}" required>
+      </div>
+      <div>
+       <label for="actual-${i}">実績</label>
+       <input id="actual-${i}" type="number" min="0" max="1000000" step="any" value="${r?r.actual:''}" required>
+      </div>
+     </div>
+     <p class="note preview"></p>
+     <div class="actions">
+      <button type="submit">この日の記録を保存</button>
+      <button class="secondary" type="button" data-action="full" data-i="${i}">目標分を入力</button>
+     </div>
+    </fieldset>
+   </form>
+   <div class="actions">
+    <span class="note">${r?'保存済み：'+r.actual+' '+esc(u)+' ／ 目標 '+g+' '+esc(u):'まだ保存されていません'}</span>
+    <strong class="percent">${Math.round(rate*100)}%</strong>
+   </div>
+   <progress max="100" value="${rate*100}" aria-label="${esc(h.name)}の保存済み達成率"></progress>
+   <div class="streak">${streakText(h)}</div>
+   ${h.reward?`<p class="reward-note">🎁 7日連続のご褒美：${esc(h.reward)}</p>`:''}
+  </article>`;
+ }).join('')||'<p class="empty">表示する習慣がありません。「＋ 習慣を登録」から始めましょう。</p>');
+ document.querySelectorAll('.record').forEach(preview);
+}
+function preview(form){
+ const i=form.dataset.i,g=Number($('goal-'+i).value),a=Number($('actual-'+i).value),u=$('unit-'+i).value;
+ form.querySelector('.preview').textContent=key(selected)>key(today())?'未来の日は予定だけ登録できます。':`入力中：目標 ${g||'—'} ${u} ／ 実績 ${a} ${u} → ${num(g,.01)&&num(a)?Math.round(Math.min(a/g,1)*100):0}%（保存で反映）`;
+}
+$('list').oninput=e=>{
+ const form=e.target.closest('.record');
+ if(form)preview(form);
+};
+$('list').onchange=e=>{
+ const form=e.target.closest('.record');
+ if(!form)return;
+ const i=form.dataset.i,u=$('unit-'+i),g=$('goal-'+i),a=$('actual-'+i);
+ if(e.target===u){
+  if(TIME.includes(u.dataset.old)&&TIME.includes(u.value)){
+   const factor=u.dataset.old==='時間'?60:1/60;
+   for(const input of [g,a]){
+    if(input.value!=='')input.value=String(Math.round(Number(input.value)*factor*1e6)/1e6);
+   }
+  }else{
+   g.value=u.value===habits[i].unit?habits[i].goal:'';
+   a.value='';
+  }
+  u.dataset.old=u.value;
+ }
+ preview(form);
+};
+$('list').onsubmit=e=>{
+ const form=e.target.closest('.record');
+ if(!form)return;
+ e.preventDefault();
+ const i=Number(form.dataset.i),g=Number($('goal-'+i).value),a=Number($('actual-'+i).value),u=$('unit-'+i).value,d=key(selected);
+ if(d>key(today())||$('actual-'+i).value===''||!num(g,.01)||!num(a)){
+  message('目標・実績の数値と日付を確認してください。',true);
+  return;
+ }
+ if(save(()=>habits[i].records[d]=makeRecord(habits[i],d,g,u,a)))message('実績を保存しました。');
+};
+
+function editorUnits(u){
+ html('unit',opts($('type').value==='time'?TIME:['回'],u));
+}
+function openEditor(i=null){
+ showPage('records',false);
+ editing=i;
+ $('form').reset();
+ const h=i===null?null:habits[i];
+ $('editor-title').textContent=h?'クエストを編集':'新しいクエストを登録';
+ $('submit').textContent=h?'変更を保存':'登録する';
+ for(const name of ['name','memo','reward'])$(name).value=h?h[name]:'';
+ $('goal').value=h?h.goal:10;
+ $('type').value=h&&!TIME.includes(h.unit)?'count':'time';
+ editorUnits(h?h.unit:'分');
+ if(h&&!['回',...TIME].includes(h.unit))html('unit',opts([h.unit,'回'],h.unit));
+ if(!$('editor').open)$('editor').showModal();
+ $('name').focus();
+}
+function closeEditor(){
+ editing=null;
+ $('editor').close();
+ $('form').reset();
+}
+$('add').onclick=()=>openEditor();
+$('cancel').onclick=closeEditor;
+$('type').onchange=()=>editorUnits();
+$('filter').onchange=()=>renderHabits();
+$('form').onsubmit=e=>{
+ e.preventDefault();
+ const name=$('name').value.trim(),goal=Number($('goal').value);
+ if(!name||!num(goal,.01)||habits.some((h,i)=>i!==editing&&h.name===name)){
+  message('名前の重複や目標量を確認してください。',true);
+  return;
+ }
+ const h={
+  ...(editing===null?{}:habits[editing]),
+  name,goal,unit:$('unit').value,memo:$('memo').value.trim(),
+  reward:$('reward').value.trim(),
+  records:editing===null?{}:habits[editing].records
+ };
+ if(save(()=>{
+  if(editing===null)habits.push(h);
+  else habits[editing]=h;
+ })){
+  closeEditor();
+  $('filter').value='all';
+  render();
+  message('習慣を保存しました。');
+ }
+};
+
+function choose(d){
+ flushNotes();
+ selected=new Date(d);
+ month=monthOf(selected);
+ render();
+}
+$('prev').onclick=()=>choose(shift(selected,-1));
+$('next').onclick=()=>{
+ if(key(selected)<key(today()))choose(shift(selected,1));
+};
+$('today').onclick=()=>choose(today());
+
+for(const [id,n]of [['month-prev',-1],['month-next',1]]){
+ $(id).onclick=()=>{
+  month.setMonth(month.getMonth()+n);
+  renderCalendar();
+ };
+}
+function renderCalendar(){
+ const y=month.getFullYear(),m=month.getMonth(),now=key(today());
+ $('month-label').textContent=`${y}年${m+1}月`;
+ let cells='<div class="calendar-blank"></div>'.repeat(new Date(y,m,1).getDay());
+ for(let n=1;n<=new Date(y,m+1,0).getDate();n++){
+  const d=key(new Date(y,m,n,12)),plan=support.days[d]?.plan;
+  const text={normal:'通常',busy:'忙しい',rest:'休み'}[plan]||'未設定';
+  const has=recorded(d),p=daily(d);
+  cells+=`
+   <button type="button" data-date="${d}"
+    class="calendar-day ${plan?'plan-'+plan:''} ${has?p===100?'complete':p?'partial':'zero':''} ${d===key(selected)?'selected':''} ${d===now?'today':''}"
+    aria-label="${m+1}月${n}日：${text}、${has?'達成率'+p+'%':'実績の記録なし'}"
+    aria-pressed="${d===key(selected)}" ${d===now?'aria-current="date"':''}>
+    <span>${n}</span><small class="plan-label">${text}</small>
+    <small class="result-label">${has?p+'%':'・'}</small>
+   </button>`;
+ }
+ html('calendar',cells);
+}
+$('calendar').onclick=e=>{
+ const b=e.target.closest('[data-date]');
+ if(b){
+  choose(new Date(b.dataset.date+'T12:00:00'));
+  showSub('calendar','diary');
+  $('diary-title').tabIndex=-1;
+  $('diary-title').focus({preventScroll:true});
+  window.scrollTo(0,0);
+ }
+};
+
+const FIELDS={
+ plan:'day-plan',planMemo:'plan-memo',capacity:'capacity',
+ energy:'energy',reason:'reason',memo:'day-memo'
+};
+function readDiary(){
+ return Object.fromEntries(Object.entries(FIELDS).map(([k,id])=>[k,$(id).value||(k==='plan'?'normal':'')]));
+}
+function saveStatus(){
+ const d=key(selected),state=statuses.get(d);
+ const text=state==='error'?'保存できませんでした。入力はこの画面に残っています。':state==='pending'?'未保存（入力後に自動保存）':support.days[d]?'✓ 保存済み':'選択・入力すると自動保存します';
+ $('diary-save').textContent=text;
+ $('diary-save').className=state==='error'?'save-error':'note';
+ $('retry-diary').hidden=state!=='error';
+}
+function renderDiary(){
+ const d=key(selected),v=drafts.get(d)||support.days[d]||{...defaults(),plan:''};
+ $('diary-title').textContent=selected.toLocaleDateString('ja-JP',{month:'long',day:'numeric'})+'の予定とふりかえり';
+ for(const [k,id]of Object.entries(FIELDS)){
+  if($(id).value!==v[k])$(id).value=v[k];
+ }
+ $('review-fields').disabled=d>key(today());
+ $('diary-hint').textContent=d>key(today())?'未来の日は予定だけ記入できます。':'選択はすぐ保存、メモは入力が止まって0.6秒後に保存します。';
+ saveStatus();
+}
+function noteDraft(){
+ const d=key(selected);
+ drafts.set(d,readDiary());
+ statuses.set(d,'pending');
+ saveStatus();
+ return d;
+}
+function flushNotes(d){
+ if(composing)return false;
+ clearTimeout(timer);
+ const dates=d?[d]:[...drafts.keys()];
+ let ok=true;
+ for(const day of dates){
+  if(!drafts.has(day))continue;
+  const value={...drafts.get(day)},old=support.days[day]||defaults();
+  if(day>key(today())){
+   for(const k of ['capacity','energy','reason','memo'])value[k]=old[k];
+  }
+  if(support.days[day]&&JSON.stringify(value)===JSON.stringify(old)){
+   drafts.delete(day);
+   statuses.delete(day);
+   continue;
+  }
+  if(value.memo.length>1000||value.planMemo.length>200||!save(()=>support.days[day]=value,false)){
+   statuses.set(day,'error');
+   ok=false;
+  }else{
+   const retried=statuses.get(day)==='error';
+   drafts.delete(day);
+   statuses.delete(day);
+   if(retried)message('メモを保存しました。');
+  }
+ }
+ saveStatus();
+ return ok;
+}
+$('diary-form').onsubmit=e=>e.preventDefault();
+$('diary-form').oninput=e=>{
+ if(e.target.tagName==='SELECT')return;
+ noteDraft();
+ clearTimeout(timer);
+ if(!composing&&!e.isComposing)timer=setTimeout(()=>flushNotes(),600);
+};
+$('diary-form').onchange=e=>{
+ if(e.target.tagName==='SELECT'){
+  noteDraft();
+  flushNotes();
+ }
+};
+$('diary-form').addEventListener('compositionstart',()=>{
+ composing=true;
+ clearTimeout(timer);
+});
+$('diary-form').addEventListener('compositionend',()=>{
+ composing=false;
+ noteDraft();
+ clearTimeout(timer);
+ timer=setTimeout(()=>flushNotes(),600);
+});
+$('diary-form').addEventListener('focusout',()=>{
+ if(!composing)setTimeout(()=>flushNotes(),0);
+});
+$('retry-diary').onclick=()=>flushNotes();
+document.addEventListener('visibilitychange',()=>{
+ if(document.visibilityState==='hidden')flushNotes();
+});
+window.addEventListener('beforeunload',e=>{
+ if(drafts.size&&!flushNotes()){
+  e.preventDefault();
+  e.returnValue='';
+ }
+});
+
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button[data-action]');
+ if(!b||b.disabled)return;
+ const i=Number(b.dataset.i),h=habits[i],a=b.dataset.action;
+ if(a==='edit')openEditor(i);
+ if(a==='delete'&&confirm('「'+h.name+'」を削除しますか？獲得済みXPとバッジは残ります。')){
+  if(save(()=>habits.splice(i,1)))closeEditor();
+ }
+ if(a==='full'){
+  $('actual-'+i).value=$('goal-'+i).value;
+  preview(b.closest('.record'));
+ }
+ if(a==='claim'&&confirm('ご褒美を受け取り済みにしますか？')){
+  save(()=>game.badges[i].claimed=true);
+ }
+});
+
+$('export').onclick=()=>{
+ if(!flushNotes()||blocked){
+  message('未保存のメモがあります。保存状態を確認してください。',true);
+  return;
+ }
+ const url=URL.createObjectURL(new Blob([JSON.stringify({version:6,habits,game,support},null,2)],{type:'application/json'}));
+ const a=document.createElement('a');
+ a.href=url;
+ a.download='QUESTEP-'+key(today())+'.json';
+ document.body.append(a);
+ a.click();
+ a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+$('import').onclick=()=>$('import-file').click();
+$('import-file').onchange=async e=>{
+ const file=e.target.files[0];
+ if(!file)return;
+ try{
+  check(file.size<=5*1024*1024);
+  const x=JSON.parse(await file.text());
+  const hs=normalize(Array.isArray(x)?x:x&&[1,2,3,4,5,6].includes(x.version)?x.habits:null);
+  const gs=x&&[3,4,5,6].includes(x.version)?validateGame(x.game):{earned:{},badges:[]};
+  const ss=x&&[4,5,6].includes(x.version)?validateSupport(x.support):{days:{},returns:[],plans:{}};
+  if(!confirm('習慣・経験値・予定・メモを、このバックアップで置き換えますか？未保存のメモも置き換わります。'))return;
+  const was=blocked;
+  blocked=false;
+  if(save(()=>{
+   habits=hs;
+   game=gs;
+   support=ss;
+  })){
+   clearTimeout(timer);
+   drafts.clear();
+   statuses.clear();
+   closeEditor();
+   $('filter').value='all';
+   render();
+   message('記録を復元しました。');
+  }else blocked=was;
+ }catch{
+  message('有効なバックアップJSONを選んでください。',true);
+ }finally{
+  e.target.value='';
+ }
+};
+
+const RESTART_TIPS={
+ busy:'いつもの予定の前後に、小さな時間を1つ確保しましょう。',
+ tired:'疲れた日は休む予定も使えます。取り組める日に少しだけで大丈夫。',
+ forgot:'食後など、いつもの行動とセットにすると戻りやすくなります。',
+ high:'目標を全部こなす必要はありません。最初の一歩から戻りましょう。',
+ other:'間が空いても、これまでの積み重ねはなくなりません。'
+};
+function quantity(n,from,to){
+ if(from===to)return n;
+ if(TIME.includes(from)&&TIME.includes(to))return n*(from==='時間'?60:1)/(to==='時間'?60:1);
+ return null;
+}
+function quantityLabel(n,u){
+ return u==='時間'&&n<1?Number((n*60).toFixed(2))+' 分':Number(n.toFixed(4))+' '+u;
+}
+function restartProgress(h,p){
+ const first=Math.min(p.goal,p.unit==='時間'?2/60:p.unit==='分'?2:1);
+ const targets=[first,Math.max(first,p.goal/2),p.goal],days=[],now=key(today());
+ for(const d of Object.keys(h.records).filter(d=>d>=p.start&&d<=now&&!rest(d)).sort()){
+  const r=h.records[d],actual=quantity(r.actual,r.unit,p.unit);
+  if(actual!==null&&actual+1e-6>=targets[days.length])days.push(d);
+  if(days.length===3)break;
+ }
+ return {targets,days,count:days.length,doneToday:days.includes(now)};
+}
+function openRestart(i){
+ if(!flushNotes())return;
+ const h=habits[i];
+ if(!h)return;
+ if(support.plans[h.gameId]){
+  showSub('support','restart');
+  showPage('support');
+  $('restart-plans').scrollIntoView({block:'center'});
+  message('この習慣の復帰プランを表示しました。進捗はそのまま続けられます。');
+  return;
+ }
+ $('restart-form').dataset.i=i;
+ $('restart-title').textContent=h.name+'の復帰プラン';
+ const now=key(today()),next=key(shift(today(),1));
+ html('restart-start',`<option value="${now}">今日から</option><option value="${next}">明日から</option>`);
+ $('restart-reason').value='other';
+ $('restart-anchor').value='';
+ $('restart-dialog').showModal();
+}
+$('restart-close').onclick=()=>$('restart-dialog').close();
+$('restart-form').onsubmit=e=>{
+ e.preventDefault();
+ const i=Number(e.currentTarget.dataset.i),h=habits[i];
+ if(!h)return;
+ const start=$('restart-start').value,reason=$('restart-reason').value,anchor=$('restart-anchor').value.trim();
+ if(!validDay(start)||![key(today()),key(shift(today(),1))].includes(start)||!Object.hasOwn(RESTART_TIPS,reason)||anchor.length>100){
+  message('再開日やメモを確認してください。',true);
+  return;
+ }
+ const p={start,goal:h.goal,unit:h.unit,reason,anchor};
+ if(save(()=>support.plans[h.gameId]=p)){
+  $('restart-dialog').close();
+  showSub('support','restart');
+  showPage('support');
+  message('復帰プランを用意しました。間が空いてもやり直し不要です。');
+ }
+};
+function renderRestarts(){
+ const now=key(today());
+ let cards='';
+ habits.forEach((h,i)=>{
+  const p=support.plans[h.gameId];
+  if(!p){
+   if(recovery(h)&&!h.records[now]?.actual){
+    cards+=`<div class="support-card">
+     <strong>🌱 ${esc(h.name)}から、また一歩</strong>
+     <p class="note">${esc(recovery(h))} 戻る日と小さな一歩だけ決めてみましょう。</p>
+     <button data-action="restart" data-i="${i}">復帰プランを作る</button>
+    </div>`;
+   }
+   return;
+  }
+  const s=restartProgress(h,p),done=s.count===3,waiting=p.start>now,target=s.targets[Math.min(s.count,2)];
+  const text=done?'3回の復帰を達成！通常のペースへ戻る準備ができました。':waiting?p.start+'から始める予定です。':rest(now)?'今日は予定した休み。再開できる日まで進捗を保ちます。':s.doneToday?'今日は1回分を達成済み。次の一歩は、次に取り組める日に。':'次の一歩：'+quantityLabel(target,p.unit)+' から再開しましょう。';
+  cards+=`<div class="support-card">
+   <div class="heading"><strong>🌱 ${esc(h.name)}</strong><span>${s.count} / 3 回</span></div>
+   <div class="restart-steps">
+    ${s.targets.map((n,j)=>`<span class="restart-step ${j<s.count?'done':''}">${j<s.count?'✓':j+1} ${esc(quantityLabel(n,p.unit))}</span>`).join('')}
+   </div>
+   <p class="note">${esc(text)}</p>
+   ${p.anchor?`<p class="note">取り組むきっかけ：${esc(p.anchor)}</p>`:''}
+   <p class="note">${esc(RESTART_TIPS[p.reason])}</p>
+   <div class="actions">
+    ${!done?`<button data-action="restart-log" data-i="${i}" ${waiting||rest(now)||s.doneToday?'disabled':''}>${esc(quantityLabel(target,p.unit))} できたので記録</button>`:''}
+    <button class="secondary" data-action="restart-end" data-i="${i}">${done?'通常ペースに戻る':'プランを終了'}</button>
+   </div>
+  </div>`;
+ });
+ html('restart-plans',cards||'<p class="note">途中で止まっても、最初からやり直す必要はありません。各習慣の「復帰プラン」から、いつでも小さく再開できます。</p>');
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button[data-action]');
+ if(!b||b.disabled)return;
+ const a=b.dataset.action,i=Number(b.dataset.i);
+ if(!a.startsWith('restart'))return;
+ if(a==='restart'){
+  openRestart(i);
+  return;
+ }
+ if(!flushNotes())return;
+ const h=habits[i],p=h&&support.plans[h.gameId];
+ if(!p)return;
+ if(a==='restart-end'){
+  if(restartProgress(h,p).count<3&&!confirm('復帰プランを終了しますか？保存済みの実績とバッジは残ります。'))return;
+  if(save(()=>delete support.plans[h.gameId]))message('プランを終了しました。これまでの実績は残っています。');
+  return;
+ }
+ if(a!=='restart-log')return;
+ const now=key(today()),s=restartProgress(h,p);
+ if(p.start>now||rest(now)||s.doneToday||s.count===3)return;
+ const r=h.records[now],unit=r?r.unit:h.unit,goal=r?r.goal:h.goal;
+ const target=quantity(s.targets[s.count],p.unit,unit);
+ if(target===null){
+  message('実績の単位がプランと異なります。単位を確認するか、復帰プランを作り直してください。',true);
+  return;
+ }
+ const actual=Math.max(r?.actual||0,Math.round(target*1e6)/1e6);
+ selected=today();
+ month=monthOf(selected);
+ $('filter').value='all';
+ if(save(()=>h.records[now]=makeRecord(h,now,goal,unit,actual))){
+  message(s.count===2?'3回の復帰、おめでとうございます！':'おかえりなさい！元の目標は変えず、できた分を記録しました。');
+ }
+});
+
+function makeRecord(h,d,goal,unit,actual){
+ const out={goal,unit,actual},old=h.records[d];
+ if(actual>=goal){
+  const same=old&&old.actual>=old.goal&&Math.abs((quantity(old.goal,old.unit,unit)??-1)-goal)<1e-6;
+  if(same&&old.completedAt)out.completedAt=old.completedAt;
+  else if(d===key(today()))out.completedAt=new Date().toISOString();
+ }
+ return out;
+}
+function forecast(h){
+ const now=new Date(),d=key(today());
+ const start=key(shift(today(),-28)),week=key(shift(today(),-7)),previousWeek=key(shift(today(),-14));
+ const entries=Object.keys(h.records).filter(k=>k>=start&&k<d&&!rest(k)).sort().map(k=>({day:k,rate:ratio(h,k),record:h.records[k]}));
+ const avg=list=>list.length?list.reduce((s,x)=>s+x.rate,0)/list.length:0;
+ const enough=entries.length>=5,reasons=[],contexts=[],groups=new Set();
+ let score=0;
+ const recent=entries.filter(x=>x.day>=week);
+ const prior=entries.filter(x=>x.day>=previousWeek&&x.day<week),last=entries.slice(-3);
+
+ if(recent.length>=3&&prior.length>=3&&avg(prior)-avg(recent)>=.25){
+  score+=2;
+  groups.add('trend');
+  reasons.push(`最近7日間の記録済み平均が${Math.round(avg(prior)*100)}%から${Math.round(avg(recent)*100)}%へ下がっています。`);
+ }else if(last.length===3&&avg(last)<.5){
+  score++;
+  groups.add('trend');
+  reasons.push('最近の記録済み3日間の平均達成率が50%未満です。');
+ }
+ const sameWeekday=entries.filter(x=>new Date(x.day+'T12:00:00').getDay()===now.getDay());
+ if(entries.length>=10&&sameWeekday.length>=3&&avg(entries)-avg(sameWeekday)>=.25){
+  score++;
+  groups.add('weekday');
+  reasons.push(`この曜日は全体平均より達成率が低い傾向です（同じ曜日の記録${sameWeekday.length}日分）。`);
+ }
+ const times=entries
+  .filter(x=>x.rate>=1&&typeof x.record.completedAt==='string')
+  .map(x=>({day:x.day,time:new Date(x.record.completedAt)}))
+  .filter(x=>!isNaN(x.time)&&x.time<=now&&key(x.time)===x.day)
+  .map(x=>x.time.getHours()*60+x.time.getMinutes())
+  .sort((a,b)=>a-b);
+ const consistent=times.length>=5&&times[times.length-1]-times[0]<=360;
+ const usual=consistent?times[Math.floor((times.length-1)*.75)]:null;
+ if(usual!==null&&now.getHours()*60+now.getMinutes()>=usual+60&&ratio(h,d)<1){
+  score+=2;
+  groups.add('time');
+  reasons.push(`これまでの達成時刻の目安（${String(Math.floor(usual/60)).padStart(2,'0')}:${String(usual%60).padStart(2,'0')}）を1時間以上過ぎています。`);
+ }
+ const note=support.days[d]||defaults();
+ if(note.plan==='busy'||note.capacity==='busy'){
+  score++;
+  groups.add('busy');
+  contexts.push('今日は忙しい予定・ふりかえりがあります。');
+ }
+ if(note.energy==='tired'){
+  score++;
+  groups.add('energy');
+  contexts.push('今日は疲れていると記録されています。');
+ }
+ const yesterday=key(shift(today(),-1));
+ if(!rest(yesterday)&&h.records[yesterday]?.actual===0){
+  score++;
+  groups.add('zero');
+  reasons.push('昨日は実績0の記録があります。');
+ }
+ const tomorrow=key(shift(today(),1)),nextWeekday=(now.getDay()+1)%7;
+ const similarTomorrow=entries.filter(x=>new Date(x.day+'T12:00:00').getDay()===nextWeekday);
+ let ahead='';
+ if(rest(tomorrow))ahead='明日は予定した休みです。';
+ else if(support.days[tomorrow]?.plan==='busy')ahead='明日は忙しい予定です。道具や取り組む時間を先に用意しておくと戻りやすくなります。';
+ else if(entries.length>=10&&similarTomorrow.length>=3&&avg(entries)-avg(similarTomorrow)>=.25)ahead='明日の曜日は達成率が低めの傾向です。小さな目標で準備しておきましょう。';
+
+ let level=!enough?'learning':score>=4&&groups.size>=2?'high':score>=2?'medium':'low';
+ if(rest(d))level='rest';
+ else if(ratio(h,d)>=1)level='done';
+ else if(support.plans[h.gameId])level='restart';
+ return {level,reasons,contexts,ahead,count:entries.length,timeCount:times.length,consistent};
+}
+function renderPredictions(){
+ const labels={
+  learning:'傾向を記録中',high:'兆候が重なっています',medium:'少し気になる兆候',
+  low:'今は大きな兆候なし',rest:'予定した休み',done:'今日は達成済み',restart:'復帰プランを利用中'
+ };
+ html('predictions',habits.map((h,i)=>{
+  const f=forecast(h),d=key(today()),back=recovery(h),s=step(h),r=h.records[d];
+  const remaining=Math.max(0,s.goal-(r?.actual||0));
+  const amount=Math.min(remaining,s.unit==='時間'?2/60:s.unit==='分'?2:1);
+  let note=f.level==='rest'?'予定した休みを、継続の失敗とは扱いません。':f.level==='done'?'今日の目標は達成しています。':f.level==='restart'?'元の目標を急いで取り戻さず、おかえりモードの一歩を進めましょう。':!f.count?'まずは実績を記録して、習慣ごとの傾向をためましょう。':!Object.hasOwn(h.records,d)?'今日の実績はまだ未記録です。未達成とは決めつけません。':'保存済みの達成率は '+Math.round(ratio(h,d)*100)+'%です。';
+  if(f.level==='learning')note+=' 履歴の傾向は5日分以上たまってから使います（現在'+f.count+'日分）。';
+  const evidence=['rest','done','restart'].includes(f.level)?[]:[...(f.count>=5?f.reasons:[]),...f.contexts];
+  const guide=f.level==='high'||f.level==='medium'?`今日は残りを一度に進めず、まず ${quantityLabel(amount,s.unit)} を目安にしてみましょう。`:'';
+  const action=['rest','done','restart'].includes(f.level)?'':back?
+   `<button class="secondary" data-action="restart" data-i="${i}">復帰プランを作る</button>`:
+   `<button class="secondary" data-action="forecast-focus" data-i="${i}">実績欄へ</button>`;
+
+  return `<article class="forecast-card ${f.level}">
+   <div class="heading"><strong>${esc(h.name)}</strong><span class="forecast-label">${labels[f.level]}</span></div>
+   <p class="note">${esc(note)}</p>
+   ${evidence.length?`<ul class="note">${evidence.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
+   ${guide?`<p class="note">${esc(guide)}</p>`:''}
+   ${f.ahead?`<p class="note">明日の準備：${esc(f.ahead)}</p>`:''}
+   <details>
+    <summary>判断に使った記録</summary>
+    <p class="note">
+     直近28日間の記録済み ${f.count}日分。未記録・予定した休みは除外しています。
+     ${f.count<5?'5日分以上たまるまでは、履歴からの予測は控えます。':'過去の傾向に基づく目安で、発生確率や確実な予測ではありません。'}
+     <br>達成時刻の記録は ${f.timeCount}日分。
+     ${f.consistent?'時刻の傾向も判断に使っています。':'5日分以上あり、時刻のばらつきが小さい場合に使います。旧版の記録に時刻は補いません。'}
+    </p>
+   </details>
+   ${action}
+  </article>`;
+ }).join('')||'<p class="note">習慣を登録すると、記録に応じた見通しを表示します。</p>');
+ $('prediction-updated').textContent='更新 '+new Date().toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'});
+ renderHome();
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-action="forecast-focus"]');
+ if(!b)return;
+ if(!flushNotes())return;
+ const i=Number(b.dataset.i);
+ if(key(selected)!==key(today())||!$('actual-'+i)){
+  selected=today();
+  month=monthOf(selected);
+  $('filter').value='all';
+  render();
+ }
+ showPage('records',false);
+ const input=$('actual-'+i);
+ if(input){
+  input.focus();
+  input.scrollIntoView({block:'center'});
+  message('取り組んだ分を入力して「この日の記録を保存」を押してください。');
+ }
+});
+setInterval(()=>{
+ if(document.visibilityState==='visible')renderPredictions();
+},60000);
+document.addEventListener('visibilitychange',()=>{
+ if(document.visibilityState==='visible')renderPredictions();
+});
+
+const PAGES=['home','calendar','records','support','settings'];
+function showPage(name,focus=true){
+ if(!PAGES.includes(name))return;
+ flushNotes();
+ for(const id of PAGES){
+  $('page-'+id).hidden=id!==name;
+  $('tab-'+id).setAttribute('aria-selected',String(id===name));
+  $('tab-'+id).tabIndex=id===name?0:-1;
+ }
+ window.scrollTo({top:0,behavior:'auto'});
+ if(focus)$('page-'+name).querySelector('.page-title').focus({preventScroll:true});
+}
+function showSub(group,name){
+ const allowed={calendar:['month','diary','week'],support:['forecast','restart']};
+ if(!allowed[group]?.includes(name))return;
+ document.querySelectorAll('[data-subpanel="'+group+'"]').forEach(p=>p.hidden=p.dataset.view!==name);
+ document.querySelectorAll('[data-sub="'+group+'"]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===name)));
+ window.scrollTo({top:0,behavior:'auto'});
+}
+function renderHome(){
+ const now=key(today());
+ $('home-date').textContent=today().toLocaleDateString('ja-JP',{month:'long',day:'numeric'});
+ $('home-total').textContent=habits.length+'個';
+ $('home-done').textContent=habits.filter(h=>ratio(h,now)>=1).length+'個';
+ $('home-rate').textContent=daily(now)+'%';
+ $('home-progress').value=daily(now);
+ const alerts=habits.filter(h=>['high','medium'].includes(forecast(h).level)).length;
+ const restarting=habits.filter(h=>support.plans[h.gameId]&&restartProgress(h,support.plans[h.gameId]).count<3).length;
+ $('home-attention').textContent=rest(now)?'今日は予定した休み。無理せず、ひと休み。':restarting?'復帰プラン '+restarting+'件。小さな一歩から戻ろう。':alerts?'少し気になる兆候が '+alerts+'件あります。':habits.length?'今日も、できる分から一歩ずつ。':'最初の習慣を登録して冒険を始めよう。';
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button[data-page],button[data-sub]');
+ if(!b)return;
+ if(b.dataset.sub){
+  showSub(b.dataset.sub,b.dataset.view);
+  return;
+ }
+ if(b.dataset.today)choose(today());
+ if(b.dataset.calendar)showSub('calendar',b.dataset.calendar);
+ if(b.dataset.support)showSub('support',b.dataset.support);
+ showPage(b.dataset.page);
+});
+document.querySelector('.bottom-nav').addEventListener('keydown',e=>{
+ const keys=['ArrowLeft','ArrowRight','Home','End'];
+ if(!keys.includes(e.key))return;
+ const current=PAGES.indexOf(document.activeElement?.dataset.page);
+ if(current<0)return;
+ e.preventDefault();
+ const n=e.key==='Home'?0:e.key==='End'?PAGES.length-1:(current+(e.key==='ArrowRight'?1:-1)+PAGES.length)%PAGES.length;
+ showPage(PAGES[n],false);
+ $('tab-'+PAGES[n]).focus();
+});
+
+/* クラウド共有：Supabase REST API */
+const CLOUD=K+'-cloud-v1';
+let cloud={},cloudBase=null,cloudRemote=null;
+let cloudReady=false,cloudBusy=false,cloudApplying=false;
+let cloudTimer,cloudEpoch=0,refreshing=null;
+
+const canonical=x=>JSON.stringify(x,(_,v)=>
+ v&&typeof v==='object'&&!Array.isArray(v)?
+ Object.keys(v).sort().reduce((a,k)=>(a[k]=v[k],a),{}):v
+);
+const snapshot=()=>({version:6,habits:copy(habits),game:copy(game),support:copy(support)});
+
+function cloudStatus(s){
+ $('cloud-status').textContent=s;
+}
+function cloudPersist(){
+ localStorage.setItem(CLOUD,JSON.stringify(cloud));
+}
+function cloudUI(){
+ const logged=!!cloud.session;
+ $('cloud-identity').textContent=logged?'ログイン中：'+(cloud.session.user.email||$('cloud-email').value||cloud.session.user.id):'';
+ $('cloud-auth').hidden=logged;
+ $('cloud-connected').hidden=!logged;
+ $('cloud-config').disabled=logged;
+ $('cloud-url').disabled=logged;
+ $('cloud-key').disabled=logged;
+}
+function cloudQueue(){
+ if(cloudApplying||!cloud.session)return;
+ clearTimeout(cloudTimer);
+ cloudTimer=setTimeout(()=>syncCloud(),1000);
+}
+function cloudURL(raw){
+ const u=new URL(raw);
+ check(u.protocol==='https:'&&/^[a-z0-9-]+\.supabase\.co$/.test(u.hostname)&&!u.port&&!u.username&&!u.password&&(u.pathname==='/'||u.pathname==='')&&!u.search&&!u.hash);
+ return u.origin;
+}
+function publicKey(k){
+ if(k.startsWith('sb_publishable_')&&k.length>25)return true;
+ try{
+  const p=JSON.parse(atob(k.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));
+  return p.role==='anon';
+ }catch{
+  return false;
+ }
+}
+function validateCloudPayload(p){
+ check(p?.version===6&&JSON.stringify(p).length<=5*1024*1024);
+ return {version:6,habits:normalize(p.habits),game:validateGame(p.game),support:validateSupport(p.support)};
+}
+function cloudMetaKey(){
+ return CLOUD+'-base-'+new URL(cloud.url).hostname+'-'+cloud.session.user.id;
+}
+function baseline(revision,payload){
+ cloudBase={revision,text:canonical(payload)};
+ localStorage.setItem(cloudMetaKey(),JSON.stringify(cloudBase));
+}
+function clearConflict(){
+ cloudRemote=null;
+ $('cloud-conflict').hidden=true;
+}
+function conflicting(row){
+ cloudReady=false;
+ cloudRemote=row;
+ $('cloud-conflict').hidden=false;
+ cloudStatus(row?'両方に記録があります。残す内容を選んでください。':'クラウドに記録がありません。この端末の記録を送るには選択してください。');
+ $('cloud-pull').hidden=!row;
+}
+function pendingInput(){
+ if(composing||drafts.size||$('editor').open||$('restart-dialog').open)return true;
+ return [...document.querySelectorAll('.record')].some(f=>{
+  const i=f.dataset.i,h=habits[i];
+  if(!h)return false;
+  const r=h.records[key(selected)],a=$('actual-'+i).value;
+  return a!==(r?String(r.actual):'')||
+   Number($('goal-'+i).value)!==(r?r.goal:h.goal)||
+   $('unit-'+i).value!==(r?r.unit:h.unit);
+ });
+}
+function downloadCloud(value,name){
+ const url=URL.createObjectURL(new Blob([JSON.stringify(value,null,2)],{type:'application/json'}));
+ const a=document.createElement('a');
+ a.href=url;
+ a.download=name;
+ a.click();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function preserveCloud(row){
+ const old=JSON.parse(localStorage.getItem(CLOUD+'-rescue')||'[]');
+ old.push({
+  savedAt:new Date().toISOString(),
+  local:snapshot(),
+  remote:row?.payload??null
+ });
+ localStorage.setItem(CLOUD+'-rescue',JSON.stringify(old.slice(-5)));
+}
+async function cloudRequest(path,{method='GET',body,auth=true,prefer}={}){
+ if(auth)await cloudRefresh();
+ const epoch=cloudEpoch,controller=new AbortController();
+ const timeout=setTimeout(()=>controller.abort(),15000);
+ try{
+  const res=await fetch(cloud.url+path,{
+   method,signal:controller.signal,
+   headers:{
+    apikey:cloud.key,
+    'Content-Type':'application/json',
+    ...(auth?{Authorization:'Bearer '+cloud.session.access_token}:{}),
+    ...(prefer?{Prefer:prefer}:{})
+   },
+   ...(body?{body:JSON.stringify(body)}:{})
+  });
+  if(epoch!==cloudEpoch)throw Error('アカウントが切り替わりました。');
+  const raw=await res.text();
+  let data;
+  try{
+   data=raw?JSON.parse(raw):null;
+  }catch{
+   throw Error('共有先の応答を確認できません。');
+  }
+  if(!res.ok){
+   throw Error(
+    res.status===401?'ログインの期限を確認できません。再ログインしてください。':
+    res.status===403?'共有先のアクセス設定を確認してください。':
+    res.status===429?'しばらく待ってからお試しください。':
+    res.status===400&&path.includes('/auth/')?'メール・パスワード・確認メールを確認してください。':
+    '共有先との通信に失敗しました（'+res.status+'）。'
+   );
+  }
+  return data;
+ }finally{
+  clearTimeout(timeout);
+ }
+}
+async function cloudRefresh(){
+ check(cloud.session?.user?.id);
+ if(Date.now()/1000<(cloud.session.expires_at||0)-60)return;
+ if(!refreshing){
+  refreshing=(async()=>{
+   const data=await cloudRequest('/auth/v1/token?grant_type=refresh_token',{
+    method:'POST',auth:false,
+    body:{refresh_token:cloud.session.refresh_token}
+   });
+   check(data.user?.id===cloud.session.user.id);
+   cloud.session={
+    ...data,
+    expires_at:data.expires_at||Math.floor(Date.now()/1000)+(data.expires_in||3600)
+   };
+   cloudPersist();
+  })().finally(()=>refreshing=null);
+ }
+ await refreshing;
+}
+async function readCloud(){
+ const rows=await cloudRequest(
+  '/rest/v1/questep_state?select=payload,revision&user_id=eq.'+
+  encodeURIComponent(cloud.session.user.id)
+ );
+ check(Array.isArray(rows)&&rows.length<=1);
+ if(!rows.length)return null;
+ check(Number.isSafeInteger(rows[0].revision)&&rows[0].revision>0);
+ return {
+  revision:rows[0].revision,
+  payload:validateCloudPayload(rows[0].payload)
+ };
+}
+async function writeCloud(row,payload){
+ const uid=cloud.session.user.id;
+ const rows=await cloudRequest(
+  '/rest/v1/questep_state'+
+  (row?'?user_id=eq.'+encodeURIComponent(uid)+'&revision=eq.'+row.revision:''),
+  {
+   method:row?'PATCH':'POST',
+   body:row?{payload,revision:row.revision+1}:{user_id:uid,payload,revision:1},
+   prefer:(row?'':'resolution=ignore-duplicates,')+'return=representation'
+  }
+ );
+ check(Array.isArray(rows));
+ if(!rows.length){
+  conflicting(await readCloud());
+  return false;
+ }
+ baseline(rows[0].revision,payload);
+ clearConflict();
+ cloudReady=true;
+ cloudStatus(canonical(snapshot())===cloudBase.text?'✓ 同期済み':'端末に新しい変更があります。続けて同期します。');
+ return true;
+}
+function applyCloud(row){
+ if(pendingInput()){
+  cloudStatus('入力中の内容を保存・閉じると同期を再開します。');
+  return false;
+ }
+ const p=row.payload;
+ cloudApplying=true;
+ let ok;
+ try{
+  ok=save(()=>{
+   habits=p.habits;
+   game=p.game;
+   support=p.support;
+  });
+ }finally{
+  cloudApplying=false;
+ }
+ if(ok){
+  baseline(row.revision,snapshot());
+  cloudReady=true;
+  clearConflict();
+  cloudStatus('✓ クラウドの記録を受け取りました。');
+ }
+ return ok;
+}
+async function syncCloud(){
+ if(cloudBusy||!cloud.session||blocked||document.visibilityState==='hidden')return;
+ cloudBusy=true;
+ try{
+  cloudStatus('同期を確認しています…');
+  const row=await readCloud(),local=snapshot(),text=canonical(local);
+
+  if(row&&canonical(row.payload)===text){
+   baseline(row.revision,local);
+   cloudReady=true;
+   clearConflict();
+   cloudStatus('✓ 同期済み');
+   return;
+  }
+  if(!cloudBase){
+   const empty=!habits.length&&!Object.keys(support.days).length&&
+    !Object.keys(game.earned).length&&!game.badges.length&&
+    !support.returns.length&&!Object.keys(support.plans).length;
+   if(row&&empty){
+    applyCloud(row);
+    return;
+   }
+   conflicting(row);
+   return;
+  }
+  const dirty=text!==cloudBase.text;
+  if(!row||row.revision!==cloudBase.revision){
+   if(dirty){
+    conflicting(row);
+    return;
+   }
+   if(row){
+    applyCloud(row);
+    return;
+   }
+   conflicting(null);
+   return;
+  }
+  if(dirty){
+   if(!cloudReady){
+    conflicting(row);
+    return;
+   }
+   await writeCloud(row,local);
+  }else{
+   cloudStatus('✓ 同期済み');
+  }
+ }catch(e){
+  cloudStatus(
+   (navigator.onLine?'同期を完了できません。':'オフラインです。')+
+   ' 端末の記録は残っています。'+
+   (e.name==='AbortError'?'通信がタイムアウトしました。':e.message)
+  );
+ }finally{
+  cloudBusy=false;
+ }
+}
+async function chooseCloud(useRemote){
+ if(cloudBusy||!cloud.session)return;
+ if(pendingInput()){
+  cloudStatus('先に入力中の実績・メモを保存し、編集画面を閉じてください。');
+  return;
+ }
+ if(!confirm(useRemote?'この端末をクラウドの内容で置き換えますか？':'クラウドをこの端末の内容で置き換えますか？'))return;
+ cloudBusy=true;
+ try{
+  const row=await readCloud();
+  if(canonical(row)!==canonical(cloudRemote)){
+   conflicting(row);
+   cloudStatus('相手の端末に更新がありました。内容を再確認してください。');
+   return;
+  }
+  preserveCloud(row);
+  if(useRemote&&row)applyCloud(row);
+  else await writeCloud(row,snapshot());
+ }catch(e){
+  cloudStatus('置き換えを完了できません。'+e.message);
+ }finally{
+  cloudBusy=false;
+ }
+}
+
+$('cloud-config').onclick=()=>{
+ try{
+  check(!cloudBusy&&!cloud.session);
+  const url=cloudURL($('cloud-url').value.trim());
+  const key=$('cloud-key').value.trim();
+  check(publicKey(key));
+  const old=cloud;
+  cloud={url,key};
+  try{
+   cloudPersist();
+  }catch(e){
+   cloud=old;
+   throw e;
+  }
+  cloudBase=null;
+  cloudEpoch++;
+  cloudStatus('共有先を設定しました。ログインしてください。');
+  $('cloud-setup').open=false;
+ }catch{
+  cloudStatus('Project URLと公開用キーを確認してください。保存容量も確認してください。');
+ }
+};
+async function cloudLogin(signup){
+ if(cloudBusy)return;
+ if(!$('cloud-auth').reportValidity())return;
+ if(!cloud.url||!cloud.key){
+  cloudStatus('先に「共有先の設定」を行ってください。');
+  return;
+ }
+ cloudBusy=true;
+ try{
+  const data=await cloudRequest(
+   signup?'/auth/v1/signup':'/auth/v1/token?grant_type=password',
+   {
+    method:'POST',auth:false,
+    body:{
+     email:$('cloud-email').value.trim(),
+     password:$('cloud-password').value
+    }
+   }
+  );
+  $('cloud-password').value='';
+  if(!data.access_token){
+   cloudStatus('確認メールを開き、メール認証後にログインしてください。');
+   return;
+  }
+  check(data.user?.id&&data.refresh_token);
+  cloud.session={
+   ...data,
+   expires_at:data.expires_at||Math.floor(Date.now()/1000)+(data.expires_in||3600)
+  };
+  cloudPersist();
+  cloudBase=JSON.parse(localStorage.getItem(cloudMetaKey())||'null');
+  cloudReady=!!cloudBase;
+  clearConflict();
+  cloudUI();
+  cloudStatus('ログインしました。');
+ }catch(e){
+  cloudStatus(e.message);
+ }finally{
+  cloudBusy=false;
+ }
+ if(cloud.session)syncCloud();
+}
+$('cloud-auth').onsubmit=e=>{
+ e.preventDefault();
+ cloudLogin(false);
+};
+$('cloud-signup').onclick=()=>cloudLogin(true);
+$('cloud-sync').onclick=()=>syncCloud();
+$('cloud-pull').onclick=()=>chooseCloud(true);
+$('cloud-push').onclick=()=>chooseCloud(false);
+
+function cloudDownloadLinks(entries){
+ const area=$('cloud-downloads');
+ area.replaceChildren();
+ for(const [name,payload]of entries){
+  if(!payload)continue;
+  const button=document.createElement('button');
+  button.type='button';
+  button.className='secondary';
+  button.textContent=name;
+  button.onclick=()=>downloadCloud(payload,name+'.json');
+  area.append(button);
+ }
+}
+$('cloud-copies').onclick=()=>cloudDownloadLinks([
+ ['現在の端末の記録',snapshot()],
+ ['現在のクラウドの記録',cloudRemote?.payload]
+]);
+$('cloud-rescue').onclick=()=>{
+ try{
+  const x=JSON.parse(localStorage.getItem(CLOUD+'-rescue')||'[]');
+  if(!x.length){
+   cloudStatus('まだ退避データはありません。');
+   return;
+  }
+  cloudDownloadLinks(x.flatMap((v,i)=>[
+   [i+1+'・端末・'+v.savedAt.replace(/[:.]/g,'-'),v.local],
+   [i+1+'・クラウド・'+v.savedAt.replace(/[:.]/g,'-'),v.remote]
+  ]));
+  cloudStatus('保存したい退避データを選んでください。ダウンロードしたJSONは「記録を復元」で読み込めます。');
+ }catch{
+  cloudStatus('退避データを読み出せません。');
+ }
+};
+$('cloud-logout').onclick=()=>{
+ if(cloudBusy){
+  cloudStatus('通信が終わってからログアウトしてください。');
+  return;
+ }
+ try{
+  const next={url:cloud.url,key:cloud.key};
+  localStorage.setItem(CLOUD,JSON.stringify(next));
+  cloud=next;
+  $('cloud-downloads').replaceChildren();
+  cloudEpoch++;
+  cloudBase=null;
+  cloudReady=false;
+  clearConflict();
+  clearTimeout(cloudTimer);
+  cloudUI();
+  cloudStatus('ログアウトしました。端末の記録は残っています。');
+ }catch{
+  cloudStatus('ログアウト情報を保存できません。ブラウザの保存設定をご確認ください。');
+ }
+};
+
+try{
+ cloud=JSON.parse(localStorage.getItem(CLOUD)||'{}');
+ if(cloud.url){
+  cloudURL(cloud.url);
+  check(publicKey(cloud.key));
+  $('cloud-url').value=cloud.url;
+  $('cloud-key').value=cloud.key;
+ }
+ if(cloud.session){
+  check(/^[a-f0-9-]{36}$/i.test(cloud.session.user.id));
+  cloudBase=JSON.parse(localStorage.getItem(cloudMetaKey())||'null');
+  cloudReady=!!cloudBase;
+ }
+ cloudUI();
+}catch{
+ cloud={};
+ cloudStatus('共有設定を読み込めません。設定し直してください。');
+ cloudUI();
+}
+setInterval(()=>syncCloud(),30000);
+window.addEventListener('online',()=>syncCloud());
+document.addEventListener('visibilitychange',()=>{
+ if(!document.hidden)syncCloud();
+});
+
+showPage('home',false);
+if(!blocked)save(()=>{},false);
+render();
+</script>
+</body>
+</html>
