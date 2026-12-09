@@ -318,9 +318,9 @@ dialog::backdrop{background:#102a3888}
  <div data-subpanel="support" data-view="forecast">
   <section class="forecast-panel">
    <div class="heading"><h2>🧭 継続の見通し</h2><small id="prediction-updated"></small></div>
-   <p class="note">習慣ごとの履歴・曜日・達成時刻・今日の予定から自動計算します。アプリを開いている間は1分ごとに更新します。</p>
+   <p class="note">習慣ごとの履歴・曜日・達成時刻・今日の予定から自動計算します。開いている間は1分ごとに更新します。</p>
    <div id="predictions"></div>
-   <p class="note">履歴の傾向による目安です。未記録を失敗とは扱わず、確実な予測や発生確率としては表示しません。予測計算は端末内で行います。クラウド共有を設定した場合は、記録を共有先に保存します。</p>
+   <p class="note">履歴の傾向による目安です。未記録を失敗とは扱わず、確実な予測や発生確率としては表示しません。予測計算は端末内で行います。ログインして同期すると、記録をクラウドに保存します。</p>
   </section>
  </div>
  <div data-subpanel="support" data-view="restart" hidden>
@@ -336,17 +336,9 @@ dialog::backdrop{background:#102a3888}
 <div id="page-settings" class="page" role="tabpanel" aria-labelledby="tab-settings" hidden>
  <h2 class="page-title" tabindex="-1">設定・バッジ</h2>
  <section id="cloud-section">
-  <h2>☁ パソコン・スマホで共有</h2>
-  <p class="note">同じ公開URLを開き、同じアカウントでログインすると同期します。未設定の間は、このブラウザだけに保存します。</p>
-  <details id="cloud-setup">
-   <summary>共有先の設定（初回のみ）</summary>
-   <label for="cloud-url">Supabase Project URL</label>
-   <input id="cloud-url" type="url" placeholder="https://xxxxx.supabase.co" autocomplete="off">
-   <label for="cloud-key">Publishable key または anon public key</label>
-   <input id="cloud-key" autocomplete="off" placeholder="sb_publishable_…">
-   <p class="note">公開用キーだけを使います。secret / service_role キーは入力しないでください。設定はこの端末に保存します。</p>
-   <button id="cloud-config" type="button">共有先を設定</button>
-  </details>
+  <h2>☁ アカウント・同期</h2>
+  <p class="note">メールアドレスとパスワードで、自分の記録をパソコン・スマホで同期できます。初めての方は「アカウント作成」、登録済みの方は「ログイン」を選んでください。記録はアカウントごとに分かれます。</p>
+  <p id="cloud-status" class="note" role="status" aria-live="polite">アカウントを作成・ログインすると、自分の記録を同期できます。</p>
   <form id="cloud-auth">
    <label for="cloud-email">メールアドレス</label>
    <input id="cloud-email" type="email" autocomplete="username" required>
@@ -357,7 +349,6 @@ dialog::backdrop{background:#102a3888}
     <button id="cloud-signup" type="button" class="secondary">アカウント作成</button>
    </div>
   </form>
-  <p id="cloud-status" class="note" role="status" aria-live="polite">共有は未設定です。</p>
   <p id="cloud-identity" class="note"></p>
   <div id="cloud-downloads" class="actions"></div>
   <div id="cloud-connected" hidden>
@@ -365,8 +356,9 @@ dialog::backdrop{background:#102a3888}
     <button id="cloud-sync" type="button">今すぐ同期</button>
     <button id="cloud-logout" type="button" class="secondary">ログアウト</button>
    </div>
-   <p class="note">開いている間と画面に戻った時に同期します。通信できない間も端末に保存します。ログアウト後も、この端末の記録は残ります。</p>
+   <p class="note">開いている間と画面に戻った時に同期します。通信できない間も端末に保存します。ログアウトすると、このアカウントの記録は画面に表示されなくなります。同じアカウントで再ログインすると続きから使えます。</p>
   </div>
+  <button id="cloud-import-local" type="button" class="secondary" hidden>ログイン前の記録を引き継ぐ</button>
   <div id="cloud-conflict" hidden>
    <p class="note">端末とクラウドの内容が違います。下書きを保存してから、残す方を選んでください。選択前の両方の記録は、このブラウザに退避します。選んだ方の記録全体で置き換えます。</p>
    <div class="actions">
@@ -397,7 +389,7 @@ dialog::backdrop{background:#102a3888}
  <section>
   <details>
    <summary>使い方・保存について</summary>
-   <p class="note">予定とメモは自動保存、実績は保存ボタンで確定します。記録はこのブラウザに保存され、共有先を設定して同じアカウントでログインすると他の端末と同期します。予測は履歴の傾向による目安です。アプリを閉じた間の通知はありません。予定した休みは連続記録を維持し、達成日数には加算しません。経験値は1習慣1日最大10XP、100XPでレベルアップします。</p>
+   <p class="note">予定とメモは自動保存、実績は保存ボタンで確定します。同じアカウントでログインすると他の端末と同期します。予測は履歴の傾向による目安です。アプリを閉じた間の通知はありません。予定した休みは連続記録を維持し、達成日数には加算しません。経験値は1習慣1日最大10XP、100XPでレベルアップします。</p>
   </details>
  </section>
 </div>
@@ -465,17 +457,87 @@ dialog::backdrop{background:#102a3888}
 <script>
 'use strict';
 
+/* 基本設定 */
 const $=id=>document.getElementById(id);
 const K='mainichi-single-file-v1';
-const KEYS=[K,K+'-game-v1',K+'-support-v1'];
+
+// ブラウザ向けの公開設定。管理者用キーは入れません。
+const APP_CLOUD=Object.freeze({
+ url:'https://fdmiylvmqlwyizljnoeo.supabase.co',
+ key:'sb_publishable_P2k4z451ZumRjHZ28nnLvw_ZaLWtvY_'
+});
+
+const LEGACY_KEYS=[K,K+'-game-v1',K+'-support-v1'];
+let KEYS=LEGACY_KEYS,deviceOwner=null;
+const validOwner=id=>typeof id==='string'&&/^[a-f0-9-]{36}$/i.test(id);
+
+function ownerKeys(id){
+ const prefix=K+'-accounts-v2-'+new URL(APP_CLOUD.url).hostname+'-'+(id||'guest');
+ return [prefix,prefix+'-game',prefix+'-support'];
+}
+function readOwner(id){
+ const keys=ownerKeys(id),raw=keys.map(k=>localStorage.getItem(k));
+ return {
+  keys,
+  values:[
+   normalize(JSON.parse(raw[0]||'[]')),
+   raw[1]?validateGame(JSON.parse(raw[1])):{earned:{},badges:[]},
+   raw[2]?validateSupport(JSON.parse(raw[2])):{days:{},returns:[],plans:{}}
+  ]
+ };
+}
+function activateOwner(id,loaded=readOwner(id)){
+ KEYS=loaded.keys;
+ deviceOwner=id;
+ [habits,game,support]=loaded.values;
+ clearTimeout(timer);
+ drafts.clear();
+ statuses.clear();
+ $('editor').close();
+ $('restart-dialog').close();
+ editing=null;
+ $('filter').value='all';
+ render();
+}
+function migratePrivateStorage(){
+ const stored=JSON.parse(localStorage.getItem(K+'-cloud-v1')||'{}');
+ const same=stored.url&&cloudURL(stored.url)===APP_CLOUD.url;
+ deviceOwner=same&&validOwner(stored.session?.user?.id)?stored.session.user.id:null;
+ KEYS=ownerKeys(deviceOwner);
+ const marker=K+'-accounts-migrated-v2-'+new URL(APP_CLOUD.url).hostname;
+ if(localStorage.getItem(marker))return;
+
+ const destination=stored.session&&!deviceOwner?null:KEYS;
+ const written=[];
+ try{
+  if(destination)LEGACY_KEYS.forEach((k,i)=>{
+   const raw=localStorage.getItem(k);
+   if(raw!==null&&localStorage.getItem(destination[i])===null){
+    localStorage.setItem(destination[i],raw);
+    written.push(destination[i]);
+   }
+  });
+  const rescue=localStorage.getItem(K+'-cloud-v1-rescue');
+  if(rescue&&deviceOwner){
+   const k=K+'-cloud-v1-rescue-'+deviceOwner;
+   if(localStorage.getItem(k)===null){
+    localStorage.setItem(k,rescue);
+    written.push(k);
+   }
+  }
+  localStorage.setItem(marker,'1');
+ }catch(e){
+  for(const k of written)try{localStorage.removeItem(k);}catch{}
+  throw e;
+ }
+}
+
 const TIME=['分','時間'];
 const UNITS=[...TIME,'回','ページ','km','セット'];
-
 let habits=[],game={earned:{},badges:[]};
 let support={days:{},returns:[],plans:{}};
 let selected=today(),month=monthOf(selected),editing=null;
 let blocked=false,timer,composing=false;
-
 const drafts=new Map(),statuses=new Map();
 const copy=x=>JSON.parse(JSON.stringify(x));
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({
@@ -527,6 +589,7 @@ function defaults(){
  return {plan:'normal',planMemo:'',capacity:'unknown',energy:'unknown',reason:'unknown',memo:''};
 }
 
+/* バックアップ・保存データの検証 */
 function normalize(data){
  check(Array.isArray(data)&&data.length<=1000);
  return data.map(h=>{
@@ -591,6 +654,7 @@ function validateSupport(x){
 }
 
 try{
+ migratePrivateStorage();
  habits=normalize(JSON.parse(localStorage.getItem(KEYS[0])||'[]'));
  const g=localStorage.getItem(KEYS[1]),s=localStorage.getItem(KEYS[2]);
  if(g)game=validateGame(JSON.parse(g));
@@ -603,6 +667,7 @@ try{
 const rest=d=>support.days[d]?.plan==='rest';
 const recorded=d=>habits.some(h=>Object.hasOwn(h.records,d));
 
+/* 達成率・経験値 */
 function ratio(h,d){
  const r=h.records[d];
  return r?Math.min(r.actual/r.goal,1):0;
@@ -708,6 +773,7 @@ function save(change,paint=true){
  return true;
 }
 
+/* 画面の描画 */
 function render(paint=true){
  const d=key(selected),now=key(today());
  const xp=Object.values(game.earned).reduce((s,days)=>s+Object.values(days).reduce((a,b)=>a+b,0),0);
@@ -838,6 +904,7 @@ $('list').onsubmit=e=>{
  if(save(()=>habits[i].records[d]=makeRecord(habits[i],d,g,u,a)))message('実績を保存しました。');
 };
 
+/* 習慣の登録・編集 */
 function editorUnits(u){
  html('unit',opts($('type').value==='time'?TIME:['回'],u));
 }
@@ -889,6 +956,7 @@ $('form').onsubmit=e=>{
  }
 };
 
+/* カレンダー・予定 */
 function choose(d){
  flushNotes();
  selected=new Date(d);
@@ -900,7 +968,6 @@ $('next').onclick=()=>{
  if(key(selected)<key(today()))choose(shift(selected,1));
 };
 $('today').onclick=()=>choose(today());
-
 for(const [id,n]of [['month-prev',-1],['month-next',1]]){
  $(id).onclick=()=>{
   month.setMonth(month.getMonth()+n);
@@ -936,7 +1003,6 @@ $('calendar').onclick=e=>{
   window.scrollTo(0,0);
  }
 };
-
 const FIELDS={
  plan:'day-plan',planMemo:'plan-memo',capacity:'capacity',
  energy:'energy',reason:'reason',memo:'day-memo'
@@ -1034,6 +1100,7 @@ window.addEventListener('beforeunload',e=>{
  }
 });
 
+/* ボタン操作 */
 document.addEventListener('click',e=>{
  const b=e.target.closest('button[data-action]');
  if(!b||b.disabled)return;
@@ -1051,6 +1118,7 @@ document.addEventListener('click',e=>{
  }
 });
 
+/* バックアップ・復元 */
 $('export').onclick=()=>{
  if(!flushNotes()||blocked){
   message('未保存のメモがあります。保存状態を確認してください。',true);
@@ -1098,6 +1166,7 @@ $('import-file').onchange=async e=>{
  }
 };
 
+/* おかえりモード */
 const RESTART_TIPS={
  busy:'いつもの予定の前後に、小さな時間を1つ確保しましょう。',
  tired:'疲れた日は休む予定も使えます。取り組める日に少しだけで大丈夫。',
@@ -1228,6 +1297,7 @@ document.addEventListener('click',e=>{
  }
 });
 
+/* 継続の見通し */
 function makeRecord(h,d,goal,unit,actual){
  const out={goal,unit,actual},old=h.records[d];
  if(actual>=goal){
@@ -1369,6 +1439,7 @@ document.addEventListener('visibilitychange',()=>{
  if(document.visibilityState==='visible')renderPredictions();
 });
 
+/* ページ切り替え */
 const PAGES=['home','calendar','records','support','settings'];
 function showPage(name,focus=true){
  if(!PAGES.includes(name))return;
@@ -1422,8 +1493,9 @@ document.querySelector('.bottom-nav').addEventListener('keydown',e=>{
  $('tab-'+PAGES[n]).focus();
 });
 
-/* クラウド共有：Supabase REST API */
+/* アカウントとクラウド同期 */
 const CLOUD=K+'-cloud-v1';
+let authReturned=false;
 let cloud={},cloudBase=null,cloudRemote=null;
 let cloudReady=false,cloudBusy=false,cloudApplying=false;
 let cloudTimer,cloudEpoch=0,refreshing=null;
@@ -1442,12 +1514,21 @@ function cloudPersist(){
 }
 function cloudUI(){
  const logged=!!cloud.session;
- $('cloud-identity').textContent=logged?'ログイン中：'+(cloud.session.user.email||$('cloud-email').value||cloud.session.user.id):'';
+ $('cloud-identity').textContent=logged?'ログイン中：'+cloud.session.user.email:'';
  $('cloud-auth').hidden=logged;
  $('cloud-connected').hidden=!logged;
- $('cloud-config').disabled=logged;
- $('cloud-url').disabled=logged;
- $('cloud-key').disabled=logged;
+ let guestData=false;
+ try{
+  const [hs,gs,ss]=readOwner(null).values;
+  guestData=hasRecords({habits:hs,game:gs,support:ss});
+ }catch{}
+ $('cloud-import-local').hidden=!logged||!guestData;
+}
+function hasRecords(p){
+ return !!(p.habits.length||Object.keys(p.support.days).length||Object.keys(p.game.earned).length||p.game.badges.length||p.support.returns.length||Object.keys(p.support.plans).length);
+}
+function rescueKey(){
+ return CLOUD+'-rescue-'+(deviceOwner||'guest');
 }
 function cloudQueue(){
  if(cloudApplying||!cloud.session)return;
@@ -1510,13 +1591,13 @@ function downloadCloud(value,name){
  setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 function preserveCloud(row){
- const old=JSON.parse(localStorage.getItem(CLOUD+'-rescue')||'[]');
+ const old=JSON.parse(localStorage.getItem(rescueKey())||'[]');
  old.push({
   savedAt:new Date().toISOString(),
   local:snapshot(),
   remote:row?.payload??null
  });
- localStorage.setItem(CLOUD+'-rescue',JSON.stringify(old.slice(-5)));
+ localStorage.setItem(rescueKey(),JSON.stringify(old.slice(-5)));
 }
 async function cloudRequest(path,{method='GET',body,auth=true,prefer}={}){
  if(auth)await cloudRefresh();
@@ -1649,11 +1730,13 @@ async function syncCloud(){
    return;
   }
   if(!cloudBase){
-   const empty=!habits.length&&!Object.keys(support.days).length&&
-    !Object.keys(game.earned).length&&!game.badges.length&&
-    !support.returns.length&&!Object.keys(support.plans).length;
+   const empty=!hasRecords(local);
    if(row&&empty){
     applyCloud(row);
+    return;
+   }
+   if(!row&&empty){
+    await writeCloud(null,local);
     return;
    }
    conflicting(row);
@@ -1716,39 +1799,22 @@ async function chooseCloud(useRemote){
  }
 }
 
-$('cloud-config').onclick=()=>{
- try{
-  check(!cloudBusy&&!cloud.session);
-  const url=cloudURL($('cloud-url').value.trim());
-  const key=$('cloud-key').value.trim();
-  check(publicKey(key));
-  const old=cloud;
-  cloud={url,key};
-  try{
-   cloudPersist();
-  }catch(e){
-   cloud=old;
-   throw e;
-  }
-  cloudBase=null;
-  cloudEpoch++;
-  cloudStatus('共有先を設定しました。ログインしてください。');
-  $('cloud-setup').open=false;
- }catch{
-  cloudStatus('Project URLと公開用キーを確認してください。保存容量も確認してください。');
- }
-};
+/* 登録・ログイン */
 async function cloudLogin(signup){
  if(cloudBusy)return;
  if(!$('cloud-auth').reportValidity())return;
- if(!cloud.url||!cloud.key){
-  cloudStatus('先に「共有先の設定」を行ってください。');
+ if(!publicKey(cloud.key)){
+  cloudStatus('ログインの準備ができません。時間をおいて再読み込みしてください。');
+  return;
+ }
+ if(!flushNotes()||pendingInput()){
+  cloudStatus('入力中の記録を保存し、編集画面を閉じてからログインしてください。');
   return;
  }
  cloudBusy=true;
  try{
   const data=await cloudRequest(
-   signup?'/auth/v1/signup':'/auth/v1/token?grant_type=password',
+   signup?'/auth/v1/signup?redirect_to='+encodeURIComponent('https://koukidesu20051122-rgb.github.io/questep/'):'/auth/v1/token?grant_type=password',
    {
     method:'POST',auth:false,
     body:{
@@ -1759,15 +1825,23 @@ async function cloudLogin(signup){
   );
   $('cloud-password').value='';
   if(!data.access_token){
-   cloudStatus('確認メールを開き、メール認証後にログインしてください。');
+   cloudStatus('確認メールを送りました。メール内のリンクを開いてから、この画面でログインしてください。');
    return;
   }
   check(data.user?.id&&data.refresh_token);
-  cloud.session={
-   ...data,
-   expires_at:data.expires_at||Math.floor(Date.now()/1000)+(data.expires_in||3600)
+  check(validOwner(data.user.id));
+  const next={
+   ...APP_CLOUD,
+   session:{
+    ...data,
+    expires_at:data.expires_at||Math.floor(Date.now()/1000)+(data.expires_in||3600)
+   }
   };
-  cloudPersist();
+  const loaded=readOwner(data.user.id);
+  localStorage.setItem(CLOUD,JSON.stringify(next));
+  cloud=next;
+  cloudEpoch++;
+  activateOwner(data.user.id,loaded);
   cloudBase=JSON.parse(localStorage.getItem(cloudMetaKey())||'null');
   cloudReady=!!cloudBase;
   clearConflict();
@@ -1777,6 +1851,7 @@ async function cloudLogin(signup){
   cloudStatus(e.message);
  }finally{
   cloudBusy=false;
+  $('cloud-status').scrollIntoView({block:'nearest'});
  }
  if(cloud.session)syncCloud();
 }
@@ -1789,6 +1864,7 @@ $('cloud-sync').onclick=()=>syncCloud();
 $('cloud-pull').onclick=()=>chooseCloud(true);
 $('cloud-push').onclick=()=>chooseCloud(false);
 
+/* 競合時の退避データ */
 function cloudDownloadLinks(entries){
  const area=$('cloud-downloads');
  area.replaceChildren();
@@ -1808,7 +1884,7 @@ $('cloud-copies').onclick=()=>cloudDownloadLinks([
 ]);
 $('cloud-rescue').onclick=()=>{
  try{
-  const x=JSON.parse(localStorage.getItem(CLOUD+'-rescue')||'[]');
+  const x=JSON.parse(localStorage.getItem(rescueKey())||'[]');
   if(!x.length){
    cloudStatus('まだ退避データはありません。');
    return;
@@ -1822,54 +1898,109 @@ $('cloud-rescue').onclick=()=>{
   cloudStatus('退避データを読み出せません。');
  }
 };
+
+/* ログイン前の記録の引き継ぎ */
+$('cloud-import-local').onclick=()=>{
+ if(!cloud.session||cloudBusy||!flushNotes()||pendingInput())return;
+ if(!confirm('ログイン前の端末の記録を、このアカウントへ引き継ぎますか？現在のアカウントの記録全体を置き換えます。自分の記録か確認してください。'))return;
+ try{
+  const [hs,gs,ss]=readOwner(null).values;
+  preserveCloud(null);
+  if(save(()=>{
+   habits=hs;
+   game=gs;
+   support=ss;
+  }))cloudStatus('端末の記録を引き継ぎました。続けて同期します。');
+ }catch{
+  cloudStatus('引き継ぎできませんでした。元の記録は残っています。バックアップからの復元も使えます。');
+ }
+};
+
+/* ログアウト */
 $('cloud-logout').onclick=()=>{
  if(cloudBusy){
   cloudStatus('通信が終わってからログアウトしてください。');
   return;
  }
+ if(!flushNotes()||pendingInput()){
+  cloudStatus('入力中の記録を保存し、編集画面を閉じてからログアウトしてください。');
+  return;
+ }
+ if(cloudBase&&canonical(snapshot())!==cloudBase.text&&!confirm('未同期の変更があります。このブラウザに残り、同じアカウントで再ログイン後に同期できます。ログアウトしますか？'))return;
  try{
-  const next={url:cloud.url,key:cloud.key};
+  const loaded=readOwner(null),next={...APP_CLOUD};
   localStorage.setItem(CLOUD,JSON.stringify(next));
   cloud=next;
-  $('cloud-downloads').replaceChildren();
   cloudEpoch++;
   cloudBase=null;
   cloudReady=false;
-  clearConflict();
   clearTimeout(cloudTimer);
+  clearConflict();
+  $('cloud-downloads').replaceChildren();
+  activateOwner(null,loaded);
   cloudUI();
-  cloudStatus('ログアウトしました。端末の記録は残っています。');
+  cloudStatus('ログアウトしました。アカウントの記録は、再ログインすると表示されます。');
  }catch{
-  cloudStatus('ログアウト情報を保存できません。ブラウザの保存設定をご確認ください。');
+  cloudStatus('ログアウトできませんでした。ブラウザの保存設定をご確認ください。');
  }
 };
 
+/* 起動時のアカウント復元 */
 try{
- cloud=JSON.parse(localStorage.getItem(CLOUD)||'{}');
- if(cloud.url){
-  cloudURL(cloud.url);
-  check(publicKey(cloud.key));
-  $('cloud-url').value=cloud.url;
-  $('cloud-key').value=cloud.key;
- }
+ cloudURL(APP_CLOUD.url);
+ check(publicKey(APP_CLOUD.key));
+ const stored=JSON.parse(localStorage.getItem(CLOUD)||'{}');
+ const same=stored.url&&cloudURL(stored.url)===APP_CLOUD.url;
+ cloud={
+  ...APP_CLOUD,
+  ...(same&&validOwner(stored.session?.user?.id)?{session:stored.session}:{})
+ };
  if(cloud.session){
-  check(/^[a-f0-9-]{36}$/i.test(cloud.session.user.id));
   cloudBase=JSON.parse(localStorage.getItem(cloudMetaKey())||'null');
   cloudReady=!!cloudBase;
  }
  cloudUI();
 }catch{
- cloud={};
- cloudStatus('共有設定を読み込めません。設定し直してください。');
+ cloud={...APP_CLOUD};
+ cloudStatus('ログイン情報を読み込めませんでした。もう一度ログインしてください。');
  cloudUI();
 }
+
+/* 確認メールから戻ったURLの整理 */
+if(/(?:access_token|refresh_token|error_description)=/.test(location.hash)){
+ authReturned=true;
+ const failed=new URLSearchParams(location.hash.slice(1)).has('error');
+ history.replaceState(null,'',location.pathname+location.search);
+ cloudStatus(failed?'確認リンクが期限切れの可能性があります。メールを確認してください。':'メール確認後は、メールアドレスとパスワードでログインしてください。');
+}
+
+/* 別タブでアカウントが切り替わった場合 */
+window.addEventListener('storage',e=>{
+ if(e.key!==CLOUD)return;
+ const s=JSON.parse(e.newValue||'{}');
+ if((s.session?.user?.id||null)!==(cloud.session?.user?.id||null)){
+  cloudEpoch++;
+  cloud.session=null;
+  clearTimeout(cloudTimer);
+  document.querySelector('main').hidden=true;
+  document.querySelector('.bottom-nav').hidden=true;
+  const notice=document.createElement('section');
+  notice.textContent='別のタブでアカウントが変わりました。再読み込みすると現在のアカウントを表示します。';
+  const button=document.createElement('button');
+  button.textContent='再読み込み';
+  button.onclick=()=>location.reload();
+  notice.append(button);
+  document.body.append(notice);
+ }
+});
+
 setInterval(()=>syncCloud(),30000);
 window.addEventListener('online',()=>syncCloud());
 document.addEventListener('visibilitychange',()=>{
  if(!document.hidden)syncCloud();
 });
 
-showPage('home',false);
+showPage(authReturned?'settings':'home',false);
 if(!blocked)save(()=>{},false);
 render();
 </script>
