@@ -72,12 +72,13 @@ fieldset{border:1px solid #e2e5d6;border-radius:10px;margin:18px 0 0;padding:14p
 legend{font-size:12px;color:#6c7963}
 .calendar-week{text-align:center;margin:20px 0 10px;font-size:11px;color:#75836a}
 .calendar-day,.calendar-blank{height:68px}
-.calendar-day{padding:6px 2px;background:#eff0ec;color:#526155;border:1px solid transparent;font-size:12px}
+.calendar-day{position:relative;padding:6px 2px;background:#eff0ec;color:#526155;border:1px solid transparent;font-size:12px}
 .calendar-day.plan-normal,.normal-key{background:#e0edf8;color:#315c79}
 .calendar-day.plan-busy,.busy-key{background:#fff0bf;color:#7d5b15}
 .calendar-day.plan-rest,.rest-key{background:#eee2f6;color:#705086}
 .calendar-day.selected{border:2px solid #a48436}
 .calendar-day.today{box-shadow:inset 0 -3px #9c7c3d}
+.calendar-day.has-google:after{content:"G";position:absolute;top:1px;right:2px;color:#316da4;font-size:9px;font-weight:bold}
 .plan-label{display:block;font-size:10px;margin:3px 0}
 .result-label{display:inline-block;margin:2px 0 0;padding:2px 6px;border-radius:5px;background:#ffffff99;color:#6d7869;font-size:10px;line-height:1.3}
 .complete .result-label{background:#d4e8c4;color:#325b35}
@@ -122,7 +123,7 @@ dialog::backdrop{background:#102a3888}
 .home-support .note{margin-bottom:0}
 .home-support h2{margin-bottom:5px}
 .home-today .heading small{white-space:nowrap}
-#cloud-status,#cloud-identity{overflow-wrap:anywhere}
+#cloud-status,#cloud-identity,#gcal-status{overflow-wrap:anywhere}
 @media(max-width:550px){
  main{margin:0 auto;padding:12px 16px calc(106px + env(safe-area-inset-bottom))}
  header{padding:10px 0 2px}
@@ -194,6 +195,7 @@ dialog::backdrop{background:#102a3888}
   <button type="button" data-sub="calendar" data-view="month" aria-pressed="true">月間</button>
   <button type="button" data-sub="calendar" data-view="diary" aria-pressed="false">予定・メモ</button>
   <button type="button" data-sub="calendar" data-view="week" aria-pressed="false">週間</button>
+  <button type="button" data-sub="calendar" data-view="google" aria-pressed="false">Google予定</button>
  </div>
  <div data-subpanel="calendar" data-view="month">
   <section>
@@ -213,7 +215,7 @@ dialog::backdrop{background:#102a3888}
     <span class="plan-key normal-key">青：通常</span>
     <span class="plan-key busy-key">黄：忙しい</span>
     <span class="plan-key rest-key">紫：休み</span><br>
-    背景＝予定 ／ 下段＝達成率 ／ 灰色＝未設定
+    背景＝予定 ／ 下段＝達成率 ／ 灰色＝未設定 ／ G＝読み込み済みのGoogle予定
    </p>
   </section>
  </div>
@@ -236,29 +238,22 @@ dialog::backdrop{background:#102a3888}
       <div>
        <label for="capacity">今日の余裕</label>
        <select id="capacity">
-        <option value="unknown">未選択</option>
-        <option value="room">余裕あり</option>
-        <option value="normal">普通</option>
-        <option value="busy">忙しい</option>
+        <option value="unknown">未選択</option><option value="room">余裕あり</option>
+        <option value="normal">普通</option><option value="busy">忙しい</option>
        </select>
       </div>
       <div>
        <label for="energy">体調・気分</label>
        <select id="energy">
-        <option value="unknown">未選択</option>
-        <option value="good">元気</option>
-        <option value="normal">普通</option>
-        <option value="tired">疲れている</option>
+        <option value="unknown">未選択</option><option value="good">元気</option>
+        <option value="normal">普通</option><option value="tired">疲れている</option>
        </select>
       </div>
       <div>
        <label for="reason">難しかった理由</label>
        <select id="reason">
-        <option value="unknown">未選択</option>
-        <option value="time">時間がなかった</option>
-        <option value="tired">疲れ</option>
-        <option value="forgot">忘れた</option>
-        <option value="other">その他</option>
+        <option value="unknown">未選択</option><option value="time">時間がなかった</option>
+        <option value="tired">疲れ</option><option value="forgot">忘れた</option><option value="other">その他</option>
        </select>
       </div>
      </div>
@@ -279,6 +274,27 @@ dialog::backdrop{background:#102a3888}
    <div id="week"></div>
   </section>
   <button class="secondary" data-sub="calendar" data-view="month">日付を選ぶ</button>
+ </div>
+ <div data-subpanel="calendar" data-view="google" hidden>
+  <section>
+   <h2>Googleカレンダーの予定</h2>
+   <p class="note">自分のメインカレンダーを読み込みます。Googleの予定は編集しません。表示はこの端末の時刻です。予定の内容はQUESTEPのクラウド保存やバックアップには含めません。</p>
+   <div class="actions">
+    <button id="gcal-connect" type="button">Googleと連携する</button>
+    <button id="gcal-refresh" class="secondary" type="button" hidden>表示中の月を読み込む</button>
+    <button id="gcal-disconnect" class="secondary" type="button" hidden>連携を解除</button>
+   </div>
+   <p id="gcal-status" class="note" role="status" aria-live="polite"></p>
+   <div class="date">
+    <button id="gcal-prev" class="secondary" aria-label="Google予定の前の月">←</button>
+    <strong id="gcal-month" style="color:#294337"></strong>
+    <button id="gcal-next" class="secondary" aria-label="Google予定の次の月">→</button>
+   </div>
+   <label for="gcal-hours">忙しさの目安：時間指定の予定が1日に何時間以上？</label>
+   <input id="gcal-hours" type="number" min="1" max="24" step="0.5" value="3">
+   <p class="note">重なる時間は二重に数えません。終日予定だけでは「忙しい」と判断しません。予定した休みは維持します。「忙しい日にする」を選ぶと、その区分だけをQUESTEPに保存・同期します。Googleの予定から自動で変更しません。</p>
+   <div id="gcal-events"></div>
+  </section>
  </div>
 </div>
 
@@ -320,7 +336,7 @@ dialog::backdrop{background:#102a3888}
    <div class="heading"><h2>🧭 継続の見通し</h2><small id="prediction-updated"></small></div>
    <p class="note">習慣ごとの履歴・曜日・達成時刻・今日の予定から自動計算します。開いている間は1分ごとに更新します。</p>
    <div id="predictions"></div>
-   <p class="note">履歴の傾向による目安です。未記録を失敗とは扱わず、確実な予測や発生確率としては表示しません。予測計算は端末内で行います。ログインして同期すると、記録をクラウドに保存します。</p>
+   <p class="note">履歴の傾向による目安です。未記録を失敗とは扱わず、確実な予測や発生確率としては表示しません。予測計算は端末内で行います。ログインして同期すると、習慣の記録をクラウドに保存します。</p>
   </section>
  </div>
  <div data-subpanel="support" data-view="restart" hidden>
@@ -370,16 +386,14 @@ dialog::backdrop{background:#102a3888}
   <button id="cloud-rescue" type="button" class="secondary" style="margin-top:12px">上書き前の退避データを保存</button>
   <p class="note">古いファイルから移る場合は、先にバックアップし、新しいアプリの「記録を復元」で読み込んでください。</p>
  </section>
-
  <section>
   <h2>🏅 7日連続バッジとご褒美</h2>
-  <div id="badges"></div>
-  <div id="return-badges"></div>
+  <div id="badges"></div><div id="return-badges"></div>
   <p class="note">同じ習慣を7日連続で100%達成すると獲得できます。バッジとご褒美は1習慣につき1回。ご褒美は自分で用意するものです。</p>
  </section>
  <section>
   <h2>冒険記録のバックアップ</h2>
-  <p class="note">習慣・経験値・予定・ふりかえり・バッジをまとめて保存できます。復元すると現在の記録が置き換わります。ログイン情報は含めません。</p>
+  <p class="note">習慣・経験値・予定・ふりかえり・バッジをまとめて保存できます。復元すると現在の記録が置き換わります。ログイン情報とGoogleの予定は含めません。</p>
   <div class="actions">
    <button id="export" class="secondary">バックアップ</button>
    <button id="import" class="secondary">記録を復元</button>
@@ -431,10 +445,8 @@ dialog::backdrop{background:#102a3888}
   <label for="restart-reason">続けにくかった理由</label>
   <select id="restart-reason">
    <option value="other">その他・選ばなくても大丈夫</option>
-   <option value="busy">忙しかった</option>
-   <option value="tired">疲れていた</option>
-   <option value="forgot">忘れてしまった</option>
-   <option value="high">目標が大きかった</option>
+   <option value="busy">忙しかった</option><option value="tired">疲れていた</option>
+   <option value="forgot">忘れてしまった</option><option value="high">目標が大きかった</option>
   </select>
   <label for="restart-anchor">取り組むきっかけ（任意）</label>
   <input id="restart-anchor" maxlength="100" placeholder="例：夕食後にギターを手に取る">
@@ -457,16 +469,13 @@ dialog::backdrop{background:#102a3888}
 <script>
 'use strict';
 
-/* 基本設定 */
+/* 公開設定 */
 const $=id=>document.getElementById(id);
 const K='mainichi-single-file-v1';
-
-// ブラウザ向けの公開設定。管理者用キーは入れません。
 const APP_CLOUD=Object.freeze({
  url:'https://fdmiylvmqlwyizljnoeo.supabase.co',
  key:'sb_publishable_P2k4z451ZumRjHZ28nnLvw_ZaLWtvY_'
 });
-
 const LEGACY_KEYS=[K,K+'-game-v1',K+'-support-v1'];
 let KEYS=LEGACY_KEYS,deviceOwner=null;
 const validOwner=id=>typeof id==='string'&&/^[a-f0-9-]{36}$/i.test(id);
@@ -487,6 +496,7 @@ function readOwner(id){
  };
 }
 function activateOwner(id,loaded=readOwner(id)){
+ clearGoogle();
  KEYS=loaded.keys;
  deviceOwner=id;
  [habits,game,support]=loaded.values;
@@ -506,7 +516,6 @@ function migratePrivateStorage(){
  KEYS=ownerKeys(deviceOwner);
  const marker=K+'-accounts-migrated-v2-'+new URL(APP_CLOUD.url).hostname;
  if(localStorage.getItem(marker))return;
-
  const destination=stored.session&&!deviceOwner?null:KEYS;
  const written=[];
  try{
@@ -589,7 +598,7 @@ function defaults(){
  return {plan:'normal',planMemo:'',capacity:'unknown',energy:'unknown',reason:'unknown',memo:''};
 }
 
-/* バックアップ・保存データの検証 */
+/* 保存データの検証 */
 function normalize(data){
  check(Array.isArray(data)&&data.length<=1000);
  return data.map(h=>{
@@ -773,7 +782,7 @@ function save(change,paint=true){
  return true;
 }
 
-/* 画面の描画 */
+/* 全体の描画 */
 function render(paint=true){
  const d=key(selected),now=key(today());
  const xp=Object.values(game.earned).reduce((s,days)=>s+Object.values(days).reduce((a,b)=>a+b,0),0);
@@ -787,26 +796,21 @@ function render(paint=true){
  $('level').textContent='Lv. '+(Math.floor(xp/100)+1);
  $('level-progress').value=xp%100;
  $('game-summary').textContent=`累計 ${xp} XP ／ 次のレベルまで ${100-xp%100} XP ／ バッジ ${game.badges.length}個`;
-
  if(paint)renderHabits();
  else document.querySelectorAll('.habit').forEach(c=>c.querySelector('.streak').textContent=streakText(habits[c.dataset.i]));
-
  html('week',Array.from({length:7},(_,i)=>{
   const a=shift(selected,i-6),k=key(a);
   return `<div class="day">${a.getMonth()+1}/${a.getDate()}<strong>${rest(k)?'休':recorded(k)?daily(k)+'%':'・'}</strong></div>`;
  }).join(''));
-
  html('badges',game.badges.map((b,i)=>`
   <div class="badge-card">
    <div class="badge-title">🏅 ${esc(b.name)} — 7日連続達成</div>
    <p class="badge-reward">${b.reward?'🎁 '+esc(b.reward):'ご褒美は習慣の編集から設定できます。'}</p>
    ${b.claimed?'<p class="note">✓ 受け取り済み</p>':b.reward?`<button data-action="claim" data-i="${i}">ご褒美を受け取った</button>`:''}
   </div>`).join('')||'<p class="note">最初の7日連続バッジを目指そう！</p>');
-
  html('return-badges',support.returns.map(b=>`
   <div class="return-badge">🌱 おかえりバッジ：${esc(b.name)} ／ ${esc(b.date)}</div>
  `).join(''));
-
  renderCalendar();
  renderDiary();
  renderRestarts();
@@ -984,7 +988,7 @@ function renderCalendar(){
   const has=recorded(d),p=daily(d);
   cells+=`
    <button type="button" data-date="${d}"
-    class="calendar-day ${plan?'plan-'+plan:''} ${has?p===100?'complete':p?'partial':'zero':''} ${d===key(selected)?'selected':''} ${d===now?'today':''}"
+    class="calendar-day ${plan?'plan-'+plan:''} ${has?p===100?'complete':p?'partial':'zero':''} ${d===key(selected)?'selected':''} ${d===now?'today':''} ${googleDay(d).items.length?'has-google':''}"
     aria-label="${m+1}月${n}日：${text}、${has?'達成率'+p+'%':'実績の記録なし'}"
     aria-pressed="${d===key(selected)}" ${d===now?'aria-current="date"':''}>
     <span>${n}</span><small class="plan-label">${text}</small>
@@ -1316,7 +1320,6 @@ function forecast(h){
  let score=0;
  const recent=entries.filter(x=>x.day>=week);
  const prior=entries.filter(x=>x.day>=previousWeek&&x.day<week),last=entries.slice(-3);
-
  if(recent.length>=3&&prior.length>=3&&avg(prior)-avg(recent)>=.25){
   score+=2;
   groups.add('trend');
@@ -1346,6 +1349,14 @@ function forecast(h){
   reasons.push(`これまでの達成時刻の目安（${String(Math.floor(usual/60)).padStart(2,'0')}:${String(usual%60).padStart(2,'0')}）を1時間以上過ぎています。`);
  }
  const note=support.days[d]||defaults();
+ const gd=googleDay(d);
+ if(gd.busy){
+  contexts.push('Googleカレンダーに時間指定の予定が約'+Number((gd.minutes/60).toFixed(1))+'時間あります。');
+  if(note.plan!=='busy'&&note.capacity!=='busy'){
+   score++;
+   groups.add('busy');
+  }
+ }
  if(note.plan==='busy'||note.capacity==='busy'){
   score++;
   groups.add('busy');
@@ -1368,7 +1379,6 @@ function forecast(h){
  if(rest(tomorrow))ahead='明日は予定した休みです。';
  else if(support.days[tomorrow]?.plan==='busy')ahead='明日は忙しい予定です。道具や取り組む時間を先に用意しておくと戻りやすくなります。';
  else if(entries.length>=10&&similarTomorrow.length>=3&&avg(entries)-avg(similarTomorrow)>=.25)ahead='明日の曜日は達成率が低めの傾向です。小さな目標で準備しておきましょう。';
-
  let level=!enough?'learning':score>=4&&groups.size>=2?'high':score>=2?'medium':'low';
  if(rest(d))level='rest';
  else if(ratio(h,d)>=1)level='done';
@@ -1391,7 +1401,6 @@ function renderPredictions(){
   const action=['rest','done','restart'].includes(f.level)?'':back?
    `<button class="secondary" data-action="restart" data-i="${i}">復帰プランを作る</button>`:
    `<button class="secondary" data-action="forecast-focus" data-i="${i}">実績欄へ</button>`;
-
   return `<article class="forecast-card ${f.level}">
    <div class="heading"><strong>${esc(h.name)}</strong><span class="forecast-label">${labels[f.level]}</span></div>
    <p class="note">${esc(note)}</p>
@@ -1453,8 +1462,9 @@ function showPage(name,focus=true){
  if(focus)$('page-'+name).querySelector('.page-title').focus({preventScroll:true});
 }
 function showSub(group,name){
- const allowed={calendar:['month','diary','week'],support:['forecast','restart']};
+ const allowed={calendar:['month','diary','week','google'],support:['forecast','restart']};
  if(!allowed[group]?.includes(name))return;
+ if(group==='calendar'&&name==='google')prepareGoogle();
  document.querySelectorAll('[data-subpanel="'+group+'"]').forEach(p=>p.hidden=p.dataset.view!==name);
  document.querySelectorAll('[data-sub="'+group+'"]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===name)));
  window.scrollTo({top:0,behavior:'auto'});
@@ -1499,7 +1509,6 @@ let authReturned=false;
 let cloud={},cloudBase=null,cloudRemote=null;
 let cloudReady=false,cloudBusy=false,cloudApplying=false;
 let cloudTimer,cloudEpoch=0,refreshing=null;
-
 const canonical=x=>JSON.stringify(x,(_,v)=>
  v&&typeof v==='object'&&!Array.isArray(v)?
  Object.keys(v).sort().reduce((a,k)=>(a[k]=v[k],a),{}):v
@@ -1592,11 +1601,7 @@ function downloadCloud(value,name){
 }
 function preserveCloud(row){
  const old=JSON.parse(localStorage.getItem(rescueKey())||'[]');
- old.push({
-  savedAt:new Date().toISOString(),
-  local:snapshot(),
-  remote:row?.payload??null
- });
+ old.push({savedAt:new Date().toISOString(),local:snapshot(),remote:row?.payload??null});
  localStorage.setItem(rescueKey(),JSON.stringify(old.slice(-5)));
 }
 async function cloudRequest(path,{method='GET',body,auth=true,prefer}={}){
@@ -1617,11 +1622,7 @@ async function cloudRequest(path,{method='GET',body,auth=true,prefer}={}){
   if(epoch!==cloudEpoch)throw Error('アカウントが切り替わりました。');
   const raw=await res.text();
   let data;
-  try{
-   data=raw?JSON.parse(raw):null;
-  }catch{
-   throw Error('共有先の応答を確認できません。');
-  }
+  try{data=raw?JSON.parse(raw):null;}catch{throw Error('共有先の応答を確認できません。');}
   if(!res.ok){
    throw Error(
     res.status===401?'ログインの期限を確認できません。再ログインしてください。':
@@ -1632,9 +1633,7 @@ async function cloudRequest(path,{method='GET',body,auth=true,prefer}={}){
    );
   }
   return data;
- }finally{
-  clearTimeout(timeout);
- }
+ }finally{clearTimeout(timeout);}
 }
 async function cloudRefresh(){
  check(cloud.session?.user?.id);
@@ -1642,37 +1641,26 @@ async function cloudRefresh(){
  if(!refreshing){
   refreshing=(async()=>{
    const data=await cloudRequest('/auth/v1/token?grant_type=refresh_token',{
-    method:'POST',auth:false,
-    body:{refresh_token:cloud.session.refresh_token}
+    method:'POST',auth:false,body:{refresh_token:cloud.session.refresh_token}
    });
    check(data.user?.id===cloud.session.user.id);
-   cloud.session={
-    ...data,
-    expires_at:data.expires_at||Math.floor(Date.now()/1000)+(data.expires_in||3600)
-   };
+   cloud.session={...data,expires_at:data.expires_at||Math.floor(Date.now()/1000)+(data.expires_in||3600)};
    cloudPersist();
   })().finally(()=>refreshing=null);
  }
  await refreshing;
 }
 async function readCloud(){
- const rows=await cloudRequest(
-  '/rest/v1/questep_state?select=payload,revision&user_id=eq.'+
-  encodeURIComponent(cloud.session.user.id)
- );
+ const rows=await cloudRequest('/rest/v1/questep_state?select=payload,revision&user_id=eq.'+encodeURIComponent(cloud.session.user.id));
  check(Array.isArray(rows)&&rows.length<=1);
  if(!rows.length)return null;
  check(Number.isSafeInteger(rows[0].revision)&&rows[0].revision>0);
- return {
-  revision:rows[0].revision,
-  payload:validateCloudPayload(rows[0].payload)
- };
+ return {revision:rows[0].revision,payload:validateCloudPayload(rows[0].payload)};
 }
 async function writeCloud(row,payload){
  const uid=cloud.session.user.id;
  const rows=await cloudRequest(
-  '/rest/v1/questep_state'+
-  (row?'?user_id=eq.'+encodeURIComponent(uid)+'&revision=eq.'+row.revision:''),
+  '/rest/v1/questep_state'+(row?'?user_id=eq.'+encodeURIComponent(uid)+'&revision=eq.'+row.revision:''),
   {
    method:row?'PATCH':'POST',
    body:row?{payload,revision:row.revision+1}:{user_id:uid,payload,revision:1},
@@ -1704,9 +1692,7 @@ function applyCloud(row){
    game=p.game;
    support=p.support;
   });
- }finally{
-  cloudApplying=false;
- }
+ }finally{cloudApplying=false;}
  if(ok){
   baseline(row.revision,snapshot());
   cloudReady=true;
@@ -1721,7 +1707,6 @@ async function syncCloud(){
  try{
   cloudStatus('同期を確認しています…');
   const row=await readCloud(),local=snapshot(),text=canonical(local);
-
   if(row&&canonical(row.payload)===text){
    baseline(row.revision,local);
    cloudReady=true;
@@ -1731,48 +1716,25 @@ async function syncCloud(){
   }
   if(!cloudBase){
    const empty=!hasRecords(local);
-   if(row&&empty){
-    applyCloud(row);
-    return;
-   }
-   if(!row&&empty){
-    await writeCloud(null,local);
-    return;
-   }
+   if(row&&empty){applyCloud(row);return;}
+   if(!row&&empty){await writeCloud(null,local);return;}
    conflicting(row);
    return;
   }
   const dirty=text!==cloudBase.text;
   if(!row||row.revision!==cloudBase.revision){
-   if(dirty){
-    conflicting(row);
-    return;
-   }
-   if(row){
-    applyCloud(row);
-    return;
-   }
+   if(dirty){conflicting(row);return;}
+   if(row){applyCloud(row);return;}
    conflicting(null);
    return;
   }
   if(dirty){
-   if(!cloudReady){
-    conflicting(row);
-    return;
-   }
+   if(!cloudReady){conflicting(row);return;}
    await writeCloud(row,local);
-  }else{
-   cloudStatus('✓ 同期済み');
-  }
+  }else cloudStatus('✓ 同期済み');
  }catch(e){
-  cloudStatus(
-   (navigator.onLine?'同期を完了できません。':'オフラインです。')+
-   ' 端末の記録は残っています。'+
-   (e.name==='AbortError'?'通信がタイムアウトしました。':e.message)
-  );
- }finally{
-  cloudBusy=false;
- }
+  cloudStatus((navigator.onLine?'同期を完了できません。':'オフラインです。')+' 端末の記録は残っています。'+(e.name==='AbortError'?'通信がタイムアウトしました。':e.message));
+ }finally{cloudBusy=false;}
 }
 async function chooseCloud(useRemote){
  if(cloudBusy||!cloud.session)return;
@@ -1792,11 +1754,8 @@ async function chooseCloud(useRemote){
   preserveCloud(row);
   if(useRemote&&row)applyCloud(row);
   else await writeCloud(row,snapshot());
- }catch(e){
-  cloudStatus('置き換えを完了できません。'+e.message);
- }finally{
-  cloudBusy=false;
- }
+ }catch(e){cloudStatus('置き換えを完了できません。'+e.message);}
+ finally{cloudBusy=false;}
 }
 
 /* 登録・ログイン */
@@ -1815,13 +1774,7 @@ async function cloudLogin(signup){
  try{
   const data=await cloudRequest(
    signup?'/auth/v1/signup?redirect_to='+encodeURIComponent('https://koukidesu20051122-rgb.github.io/questep/'):'/auth/v1/token?grant_type=password',
-   {
-    method:'POST',auth:false,
-    body:{
-     email:$('cloud-email').value.trim(),
-     password:$('cloud-password').value
-    }
-   }
+   {method:'POST',auth:false,body:{email:$('cloud-email').value.trim(),password:$('cloud-password').value}}
   );
   $('cloud-password').value='';
   if(!data.access_token){
@@ -1830,13 +1783,7 @@ async function cloudLogin(signup){
   }
   check(data.user?.id&&data.refresh_token);
   check(validOwner(data.user.id));
-  const next={
-   ...APP_CLOUD,
-   session:{
-    ...data,
-    expires_at:data.expires_at||Math.floor(Date.now()/1000)+(data.expires_in||3600)
-   }
-  };
+  const next={...APP_CLOUD,session:{...data,expires_at:data.expires_at||Math.floor(Date.now()/1000)+(data.expires_in||3600)}};
   const loaded=readOwner(data.user.id);
   localStorage.setItem(CLOUD,JSON.stringify(next));
   cloud=next;
@@ -1847,24 +1794,20 @@ async function cloudLogin(signup){
   clearConflict();
   cloudUI();
   cloudStatus('ログインしました。');
- }catch(e){
-  cloudStatus(e.message);
- }finally{
+ }catch(e){cloudStatus(e.message);}
+ finally{
   cloudBusy=false;
   $('cloud-status').scrollIntoView({block:'nearest'});
  }
  if(cloud.session)syncCloud();
 }
-$('cloud-auth').onsubmit=e=>{
- e.preventDefault();
- cloudLogin(false);
-};
+$('cloud-auth').onsubmit=e=>{e.preventDefault();cloudLogin(false);};
 $('cloud-signup').onclick=()=>cloudLogin(true);
 $('cloud-sync').onclick=()=>syncCloud();
 $('cloud-pull').onclick=()=>chooseCloud(true);
 $('cloud-push').onclick=()=>chooseCloud(false);
 
-/* 競合時の退避データ */
+/* 退避データ */
 function cloudDownloadLinks(entries){
  const area=$('cloud-downloads');
  area.replaceChildren();
@@ -1885,43 +1828,25 @@ $('cloud-copies').onclick=()=>cloudDownloadLinks([
 $('cloud-rescue').onclick=()=>{
  try{
   const x=JSON.parse(localStorage.getItem(rescueKey())||'[]');
-  if(!x.length){
-   cloudStatus('まだ退避データはありません。');
-   return;
-  }
+  if(!x.length){cloudStatus('まだ退避データはありません。');return;}
   cloudDownloadLinks(x.flatMap((v,i)=>[
    [i+1+'・端末・'+v.savedAt.replace(/[:.]/g,'-'),v.local],
    [i+1+'・クラウド・'+v.savedAt.replace(/[:.]/g,'-'),v.remote]
   ]));
   cloudStatus('保存したい退避データを選んでください。ダウンロードしたJSONは「記録を復元」で読み込めます。');
- }catch{
-  cloudStatus('退避データを読み出せません。');
- }
+ }catch{cloudStatus('退避データを読み出せません。');}
 };
-
-/* ログイン前の記録の引き継ぎ */
 $('cloud-import-local').onclick=()=>{
  if(!cloud.session||cloudBusy||!flushNotes()||pendingInput())return;
  if(!confirm('ログイン前の端末の記録を、このアカウントへ引き継ぎますか？現在のアカウントの記録全体を置き換えます。自分の記録か確認してください。'))return;
  try{
   const [hs,gs,ss]=readOwner(null).values;
   preserveCloud(null);
-  if(save(()=>{
-   habits=hs;
-   game=gs;
-   support=ss;
-  }))cloudStatus('端末の記録を引き継ぎました。続けて同期します。');
- }catch{
-  cloudStatus('引き継ぎできませんでした。元の記録は残っています。バックアップからの復元も使えます。');
- }
+  if(save(()=>{habits=hs;game=gs;support=ss;}))cloudStatus('端末の記録を引き継ぎました。続けて同期します。');
+ }catch{cloudStatus('引き継ぎできませんでした。元の記録は残っています。バックアップからの復元も使えます。');}
 };
-
-/* ログアウト */
 $('cloud-logout').onclick=()=>{
- if(cloudBusy){
-  cloudStatus('通信が終わってからログアウトしてください。');
-  return;
- }
+ if(cloudBusy){cloudStatus('通信が終わってからログアウトしてください。');return;}
  if(!flushNotes()||pendingInput()){
   cloudStatus('入力中の記録を保存し、編集画面を閉じてからログアウトしてください。');
   return;
@@ -1940,21 +1865,16 @@ $('cloud-logout').onclick=()=>{
   activateOwner(null,loaded);
   cloudUI();
   cloudStatus('ログアウトしました。アカウントの記録は、再ログインすると表示されます。');
- }catch{
-  cloudStatus('ログアウトできませんでした。ブラウザの保存設定をご確認ください。');
- }
+ }catch{cloudStatus('ログアウトできませんでした。ブラウザの保存設定をご確認ください。');}
 };
 
-/* 起動時のアカウント復元 */
+/* 起動時の認証情報 */
 try{
  cloudURL(APP_CLOUD.url);
  check(publicKey(APP_CLOUD.key));
  const stored=JSON.parse(localStorage.getItem(CLOUD)||'{}');
  const same=stored.url&&cloudURL(stored.url)===APP_CLOUD.url;
- cloud={
-  ...APP_CLOUD,
-  ...(same&&validOwner(stored.session?.user?.id)?{session:stored.session}:{})
- };
+ cloud={...APP_CLOUD,...(same&&validOwner(stored.session?.user?.id)?{session:stored.session}:{})};
  if(cloud.session){
   cloudBase=JSON.parse(localStorage.getItem(cloudMetaKey())||'null');
   cloudReady=!!cloudBase;
@@ -1965,20 +1885,17 @@ try{
  cloudStatus('ログイン情報を読み込めませんでした。もう一度ログインしてください。');
  cloudUI();
 }
-
-/* 確認メールから戻ったURLの整理 */
 if(/(?:access_token|refresh_token|error_description)=/.test(location.hash)){
  authReturned=true;
  const failed=new URLSearchParams(location.hash.slice(1)).has('error');
  history.replaceState(null,'',location.pathname+location.search);
  cloudStatus(failed?'確認リンクが期限切れの可能性があります。メールを確認してください。':'メール確認後は、メールアドレスとパスワードでログインしてください。');
 }
-
-/* 別タブでアカウントが切り替わった場合 */
 window.addEventListener('storage',e=>{
  if(e.key!==CLOUD)return;
  const s=JSON.parse(e.newValue||'{}');
  if((s.session?.user?.id||null)!==(cloud.session?.user?.id||null)){
+  clearGoogle();
   cloudEpoch++;
   cloud.session=null;
   clearTimeout(cloudTimer);
@@ -1993,13 +1910,338 @@ window.addEventListener('storage',e=>{
   document.body.append(notice);
  }
 });
-
 setInterval(()=>syncCloud(),30000);
 window.addEventListener('online',()=>syncCloud());
 document.addEventListener('visibilitychange',()=>{
  if(!document.hidden)syncCloud();
 });
 
+/* Googleカレンダー：読み込み専用 */
+const GOOGLE_CLIENT_ID='489065921810-iehood3c1t4kbhr8ocj98gqc1ddmfr3o.apps.googleusercontent.com';
+const GOOGLE_SCOPE='https://www.googleapis.com/auth/calendar.events.readonly';
+const gcal={
+ token:'',expires:0,owner:null,events:[],month:'',
+ threshold:3,generation:0,busy:false,controller:null,partial:false
+};
+let googleSDK=null;
+
+function googleMonthKey(){
+ return key(month).slice(0,7);
+}
+function googleActive(){
+ return !!(gcal.token&&Date.now()<gcal.expires&&cloud.session?.user?.id===gcal.owner);
+}
+function googleStatus(text){
+ $('gcal-status').textContent=text;
+}
+function clearGoogle(){
+ gcal.generation++;
+ gcal.controller?.abort();
+ Object.assign(gcal,{token:'',expires:0,owner:null,events:[],month:'',busy:false,partial:false});
+ renderGoogle();
+ renderCalendar();
+ renderPredictions();
+}
+function googleSDKLoad(){
+ if(window.google?.accounts?.oauth2)return Promise.resolve();
+ if(googleSDK)return googleSDK;
+ googleSDK=new Promise((resolve,reject)=>{
+  const script=document.createElement('script');
+  script.src='https://accounts.google.com/gsi/client';
+  script.async=true;
+  const timeout=setTimeout(()=>{
+   script.remove();
+   reject(Error('Googleの接続準備がタイムアウトしました。'));
+  },15000);
+  script.onload=()=>{
+   clearTimeout(timeout);
+   window.google?.accounts?.oauth2?resolve():reject(Error('Googleの接続準備に失敗しました。'));
+  };
+  script.onerror=()=>{
+   clearTimeout(timeout);
+   script.remove();
+   reject(Error('Googleの接続準備に失敗しました。通信を確認してください。'));
+  };
+  document.head.append(script);
+ }).catch(e=>{
+  googleSDK=null;
+  throw e;
+ });
+ return googleSDK;
+}
+function prepareGoogle(){
+ renderGoogle();
+ if(!GOOGLE_CLIENT_ID||!cloud.session)return;
+ googleSDKLoad().then(()=>{
+  if(!googleActive())googleStatus('「Googleと連携する」で、読み込みを許可してください。');
+ }).catch(e=>googleStatus(e.message));
+}
+
+/* 指定日の予定と、重複を除いた時間を集計 */
+function googleDay(d){
+ const out={items:[],minutes:0,busy:false};
+ if(!googleActive()||gcal.partial||!gcal.month||d.slice(0,7)!==gcal.month)return out;
+ const a=new Date(d+'T00:00:00'),b=new Date(a);
+ b.setDate(b.getDate()+1);
+ const spans=[];
+ for(const e of gcal.events){
+  if(e.status==='cancelled'||e.attendees?.some(x=>x.self&&x.responseStatus==='declined'))continue;
+  if(e.start?.date&&e.end?.date){
+   if(d>=e.start.date&&d<e.end.date)out.items.push(e);
+   continue;
+  }
+  const start=Date.parse(e.start?.dateTime),end=Date.parse(e.end?.dateTime);
+  if(!Number.isFinite(start)||!Number.isFinite(end)||end<=start||start>=b.getTime()||end<=a.getTime())continue;
+  out.items.push(e);
+  if(e.transparency!=='transparent')spans.push([Math.max(start,a.getTime()),Math.min(end,b.getTime())]);
+ }
+ spans.sort((x,y)=>x[0]-y[0]);
+ let from=null,to=null;
+ for(const [s,e]of spans){
+  if(from===null){from=s;to=e;}
+  else if(s<=to)to=Math.max(to,e);
+  else{
+   out.minutes+=(to-from)/60000;
+   from=s;
+   to=e;
+  }
+ }
+ if(from!==null)out.minutes+=(to-from)/60000;
+ out.busy=out.minutes>=gcal.threshold*60;
+ return out;
+}
+
+/* Google予定の表示 */
+function renderGoogle(){
+ const active=googleActive();
+ $('gcal-connect').disabled=gcal.busy||!GOOGLE_CLIENT_ID||!cloud.session;
+ $('gcal-connect').hidden=active;
+ $('gcal-refresh').hidden=!active;
+ $('gcal-disconnect').hidden=!active;
+ $('gcal-refresh').disabled=gcal.busy;
+ $('gcal-month').textContent=month.getFullYear()+'年'+(month.getMonth()+1)+'月';
+ if(!GOOGLE_CLIENT_ID){
+  googleStatus('Google連携は準備中です。運営者による初回設定後に使えます。');
+  html('gcal-events','');
+  return;
+ }
+ if(!cloud.session){
+  googleStatus('先に「設定」でQUESTEPにログインしてください。');
+  html('gcal-events','');
+  return;
+ }
+ if(!active){
+  html('gcal-events','');
+  if(gcal.token)googleStatus('Googleの接続期限が切れました。もう一度連携してください。');
+  return;
+ }
+ if(gcal.month!==googleMonthKey()){
+  html('gcal-events','<p class="note">表示中の月を読み込んでください。</p>');
+  return;
+ }
+ if(gcal.partial){
+  html('gcal-events','<p class="note">全件を取得できなかったため、忙しさの判断を止めています。もう一度読み込んでください。</p>');
+  return;
+ }
+ const days=[];
+ for(let n=1;n<=new Date(month.getFullYear(),month.getMonth()+1,0).getDate();n++){
+  const d=key(new Date(month.getFullYear(),month.getMonth(),n,12)),day=googleDay(d);
+  if(!day.items.length)continue;
+  days.push(`<article class="support-card">
+   <strong>${n}日：${Math.round(day.minutes)}分の予定${day.busy?' ／ 忙しさの目安以上':''}</strong>
+   <ul class="note">${day.items.map(e=>{
+    const all=!!e.start?.date;
+    const format=x=>new Date(x).toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'});
+    const time=all?'終日':format(e.start.dateTime)+'〜'+format(e.end.dateTime);
+    return '<li>'+esc(time)+' '+esc(e.summary||'予定')+(e.transparency==='transparent'?'（空き時間として登録）':'')+'</li>';
+   }).join('')}</ul>
+   ${day.busy?`<button type="button" class="secondary" data-google-busy="${d}" ${rest(d)?'disabled':''}>${rest(d)?'予定した休みを維持':'この日を忙しい日にする'}</button>`:''}
+  </article>`);
+ }
+ html('gcal-events',days.join('')||'<p class="note">この月に表示する予定はありません。</p>');
+}
+
+/* 表示中の月をGoogleから取得 */
+async function loadGoogleMonth(){
+ if(!googleActive()){
+  googleStatus('もう一度Googleと連携してください。');
+  renderGoogle();
+  return;
+ }
+ const generation=++gcal.generation,owner=gcal.owner,shown=googleMonthKey();
+ gcal.controller?.abort();
+ const controller=new AbortController();
+ gcal.controller=controller;
+ gcal.busy=true;
+ gcal.events=[];
+ gcal.month='';
+ gcal.partial=false;
+ renderGoogle();
+ renderCalendar();
+ renderPredictions();
+ googleStatus('Googleの予定を読み込んでいます…');
+
+ const start=new Date(month.getFullYear(),month.getMonth(),1);
+ const end=new Date(month.getFullYear(),month.getMonth()+1,1);
+ const items=[],seen=new Set();
+ let page='';
+ const timeout=setTimeout(()=>controller.abort(),30000);
+ try{
+  for(let n=0;n<20;n++){
+   const q=new URLSearchParams({
+    timeMin:start.toISOString(),
+    timeMax:end.toISOString(),
+    singleEvents:'true',
+    orderBy:'startTime',
+    maxResults:'2500',
+    fields:'items(id,summary,status,start,end,transparency,attendees(self,responseStatus)),nextPageToken'
+   });
+   if(page)q.set('pageToken',page);
+   const response=await fetch(
+    'https://www.googleapis.com/calendar/v3/calendars/primary/events?'+q,
+    {headers:{Authorization:'Bearer '+gcal.token},signal:controller.signal}
+   );
+   if(generation!==gcal.generation||owner!==cloud.session?.user?.id)return;
+   if(response.status===401){
+    clearGoogle();
+    throw Error('Googleの接続期限が切れました。もう一度連携してください。');
+   }
+   if(!response.ok){
+    throw Error(response.status===403?'予定を読み込めません。Googleの許可と運営側の設定を確認してください。':'予定を読み込めませんでした。時間をおいて再試行してください。');
+   }
+   const data=await response.json();
+   if(data.items===undefined)data.items=[];
+   if(!Array.isArray(data.items))throw Error('Googleからの予定を確認できません。');
+   for(const e of data.items){
+    if(e&&typeof e.id==='string'&&!seen.has(e.id)){
+     seen.add(e.id);
+     items.push(e);
+    }
+   }
+   page=data.nextPageToken||'';
+   if(!page)break;
+  }
+  if(generation!==gcal.generation||owner!==cloud.session?.user?.id)return;
+  if(!googleActive())throw Error('Googleの接続期限が切れました。もう一度連携してください。');
+  gcal.month=shown;
+  gcal.partial=!!page;
+  gcal.events=page?[]:items;
+  googleStatus(page?'予定が多いため全件を読み込めませんでした。忙しさの判断には使いません。':'✓ 予定を読み込みました。Googleの予定は変更していません。');
+ }catch(e){
+  if(generation===gcal.generation||!gcal.token){
+   googleStatus(e.name==='AbortError'?'読み込みがタイムアウトしました。もう一度お試しください。':e.message);
+  }
+ }finally{
+  clearTimeout(timeout);
+  if(generation===gcal.generation){
+   gcal.busy=false;
+   renderGoogle();
+   renderCalendar();
+   renderPredictions();
+  }
+ }
+}
+
+/* Googleの許可画面 */
+$('gcal-connect').onclick=()=>{
+ if(!cloud.session||!GOOGLE_CLIENT_ID)return;
+ if(location.protocol!=='https:'&&location.hostname!=='localhost'&&location.hostname!=='127.0.0.1'){
+  googleStatus('Googleとの連携は、公開URLから開いて使ってください。');
+  return;
+ }
+ if(!window.google?.accounts?.oauth2){
+  googleStatus('接続を準備しています。準備後、もう一度ボタンを押してください。');
+  googleSDKLoad().then(()=>googleStatus('接続の準備ができました。もう一度「Googleと連携する」を押してください。')).catch(e=>googleStatus(e.message));
+  return;
+ }
+ const owner=cloud.session.user.id,generation=++gcal.generation;
+ gcal.busy=true;
+ renderGoogle();
+ googleStatus('Googleの画面で、予定の読み込みを許可してください。');
+ try{
+  const client=google.accounts.oauth2.initTokenClient({
+   client_id:GOOGLE_CLIENT_ID,
+   scope:GOOGLE_SCOPE,
+   include_granted_scopes:false,
+   callback:response=>{
+    if(generation!==gcal.generation||owner!==cloud.session?.user?.id)return;
+    gcal.busy=false;
+    if(response.error||!response.access_token||!google.accounts.oauth2.hasGrantedAllScopes(response,GOOGLE_SCOPE)){
+     renderGoogle();
+     googleStatus('予定の読み込みが許可されませんでした。');
+     return;
+    }
+    Object.assign(gcal,{
+     owner,
+     token:response.access_token,
+     expires:Date.now()+Math.max(0,Number(response.expires_in||3600)-30)*1000
+    });
+    loadGoogleMonth();
+   },
+   error_callback:()=>{
+    if(generation===gcal.generation){
+     gcal.busy=false;
+     renderGoogle();
+     googleStatus('Googleの接続画面が閉じられたか、開けませんでした。もう一度お試しください。');
+    }
+   }
+  });
+  client.requestAccessToken({prompt:'select_account'});
+ }catch{
+  gcal.busy=false;
+  renderGoogle();
+  googleStatus('Googleの接続画面を開けませんでした。');
+ }
+};
+$('gcal-refresh').onclick=()=>loadGoogleMonth();
+$('gcal-disconnect').onclick=()=>{
+ const token=gcal.token;
+ clearGoogle();
+ googleStatus('この端末で連携を解除しました。保存済みの「忙しい日」は残ります。');
+ if(token&&window.google?.accounts?.oauth2)google.accounts.oauth2.revoke(token,()=>{});
+};
+$('gcal-hours').onchange=()=>{
+ const n=Number($('gcal-hours').value);
+ if(!Number.isFinite(n)||n<1||n>24){
+  $('gcal-hours').value=gcal.threshold;
+  return;
+ }
+ gcal.threshold=n;
+ renderGoogle();
+ renderCalendar();
+ renderPredictions();
+};
+for(const [id,n]of [['gcal-prev',-1],['gcal-next',1]]){
+ $(id).onclick=()=>{
+  month.setMonth(month.getMonth()+n);
+  renderGoogle();
+  renderCalendar();
+  if(googleActive())loadGoogleMonth();
+ };
+}
+$('gcal-events').onclick=e=>{
+ const button=e.target.closest('[data-google-busy]');
+ if(!button||button.disabled)return;
+ const d=button.dataset.googleBusy;
+ if(!googleActive()||gcal.partial||!googleDay(d).busy)return;
+ if(rest(d)){
+  googleStatus('予定した休みは変更しません。');
+  return;
+ }
+ if(!flushNotes())return;
+ if(!confirm(d+'をQUESTEPの「忙しい日」として保存しますか？予定メモは残します。Googleの予定は変更しません。'))return;
+ if(save(()=>support.days[d]={...defaults(),...support.days[d],plan:'busy'},false)){
+  googleStatus('忙しい日を保存しました。予定のタイトルや時刻は保存していません。');
+ }
+};
+setInterval(()=>{
+ if(gcal.token&&!googleActive()){
+  clearGoogle();
+  googleStatus('Googleの接続期限が切れました。もう一度連携してください。');
+ }
+},60000);
+
+/* 起動 */
 showPage(authReturned?'settings':'home',false);
 if(!blocked)save(()=>{},false);
 render();
